@@ -1,0 +1,143 @@
+<div class="t-box rounded mt-md-0 mt-0 py-2 h-100 excel_row nnnnnn">
+  <div class="row md-mb-0 mb-4">
+    <div class="col-md-2 col-4 px-1" [class.mt-3]="!item.msId && item.clientJson.ShipDetails && item.clientJson.ShipDetails.systemType!='3'">
+      <span class="mx-1 px-3">{{i}}.</span>
+      <div class="d-flex"> 
+         
+        <div class="form-group form-check w-30" [class.d-none]="source!='excel'"> 
+          
+          <input type="checkbox" class="form-check-input custom-checkbox" id="exampleCheck1"
+            [checked]="item.checked" [disabled]="calculateCallStarted || sendingParcel"
+            (change)="checkSelected($event, item.msId)">
+          <br>
+          <i *ngIf="item.statusId==8" class="fa fa-check f-26 text-success" aria-hidden="true"></i>
+        </div>
+        <div class="mx-4 mt-0">
+          <p class="mb-0 mt-0 font-s" *ngIf="item.clientJson.ShipDetails && item.clientJson.ShipDetails.systemType!='3'">
+            {{item.msId}}/{{item.PackageNumber}}</p>
+          
+          <p class="mb-0 mt-0 font-s mb-1"><strong>{{'common.edit_excel.From'|translate}}</strong></p>
+          <p class="mb-0 mt-0 font-s"><strong>{{'common.edit_excel.To'|translate}}</strong></p>
+          
+        </div>
+      </div>
+      <p class="f-13 mb-0 px-4 white_pre" *ngIf="item.clientJson.ShipDetails && item.clientJson.ShipDetails.systemType=='3'">ID:
+        <ng-container *ngIf="!item.showId || item.showId==''">{{item.msId}}</ng-container>
+        <ng-container *ngIf="item.showId && item.showId!=''">{{item.showId}}</ng-container>
+      </p>
+    </div>
+    <div class="col-md-5 col-8 pl-1 pr-1">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Destination'|translate}}</p>
+      <p class="mb-0 mt-0 font-s mb-1"><img src="{{assetUrl}}/images/icons/location-ico.png">
+        {{item.clientJson.ShipDetails?.Shipper?.street}}
+        {{item.clientJson.ShipDetails?.Shipper?.city}}
+        {{item.clientJson.ShipDetails?.Shipper?.state}}
+        {{item.clientJson.ShipDetails?.Shipper?.country}} -
+        {{item.clientJson.ShipDetails?.Shipper?.postalCode}},
+        <ng-container *ngIf="item.clientJson.ShipDetails?.Shipper?.phone!=''">
+          <i class="fa fa-caret-down pointer f-16" *ngIf="!isdestination1" (click)="isdestination1 = !isdestination1"
+            aria-hidden="true"></i>
+          <i class="fa fa-caret-up pointer f-16" *ngIf="isdestination1" (click)="isdestination1 = !isdestination1"
+            aria-hidden="true"></i>
+          <span class="word-wrap" *ngIf="isdestination1">({{item.clientJson.ShipDetails?.Shipper?.phonePrefix}}
+            {{item.clientJson.ShipDetails?.Shipper?.phonePrefix2}}
+            {{item.clientJson.ShipDetails?.Shipper?.phone2}}
+            {{item.clientJson.ShipDetails?.Shipper?.phone}}) ({{item.clientJson.ShipDetails?.Shipper?.contactPerson}})</span>
+        </ng-container>
+      </p>
+      <p class="mb-0 mt-0 font-s"><img src="{{assetUrl}}/images/icons/home-ico.png">
+        {{item.clientJson.ShipDetails?.Recipient?.street}}
+        {{item.clientJson.ShipDetails?.Recipient?.city}}
+        {{item.clientJson.ShipDetails?.Recipient?.state}}
+        {{item.clientJson.ShipDetails?.Recipient?.country}} -
+        {{item.clientJson.ShipDetails?.Recipient?.postalCode}},
+        <ng-container *ngIf="item.clientJson.ShipDetails?.Recipient?.phone!=''">
+          <i class="fa fa-caret-down pointer f-16" *ngIf="!isdestination2" (click)="isdestination2 = !isdestination2"
+            aria-hidden="true"></i>
+          <i class="fa fa-caret-up pointer f-16" *ngIf="isdestination2" (click)="isdestination2 = !isdestination2"
+            aria-hidden="true"></i>
+          <span class="word-wrap" (click)="isdestination2 = !isdestination2" *ngIf="isdestination2">(
+            {{item.clientJson.ShipDetails?.Recipient?.phonePrefix}}
+            {{item.clientJson.ShipDetails?.Recipient?.phone}}, {{item.clientJson.ShipDetails?.Recipient?.PhonePrefix2}}
+            {{item.clientJson.ShipDetails?.Recipient?.phone2}}) ({{item.clientJson.ShipDetails?.Recipient?.contactPerson}})</span>
+        </ng-container>
+      </p>
+    </div>
+    <div class="col-md-2 offset-md-0 col-6 pl-4 pl-md-1 pr-1">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Contact'|translate}}</p>
+      <p class="mb-0 mt-0 font-s">{{item.clientJson.ShipDetails?.Shipper?.contactPerson}}</p>
+      <p class="mb-0 mt-0 font-s">{{item.clientJson.ShipDetails?.Recipient?.contactPerson}}</p>
+    </div>
+    <div class="col-md-3 col-6 pl-1 pr-md-1">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Parcel Details'|translate}}</p>
+      <p class="mb-0 mt-0 font-s" *ngFor="let package of item.clientJson.ShipDetails?.Packages">
+        {{package.quantity}}{{'common.shipment_home.parcel'
+        |translate}}, <span>{{package.weight}}{{package.unitOfMeasurement?.split("_")[1]}},
+          {{package.length}}*{{package.width}}*{{package.height}}
+          {{package.unitOfMeasurement?.split("_")[0]}}</span></p>
+    </div>
+  </div>
+  <!--/row-->
+  <div class="row mt-3">
+    <div class="col-md-4 col-6 pl-4 pr-1 mb-md-0 mb-3">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Description'|translate}}</p>
+      <p class="mb-0 mt-0 font-s">{{item.clientJson.ShipDetails?.documentDescription}}</p>
+    </div>
+    <div class="col-md-2 col-6 pl-1 pr-1 mb-md-0 mb-3">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Custome Value'|translate}}</p>
+      <p class="mb-0 mt-0 font-s">{{item.clientJson.ShipDetails?.estimatePackageValue}}</p>
+    </div>
+    <div class="col-md-2 col-6 pl-4 pl-md-1 pr-1 mb-md-0 mb-3"
+      [class.col-md-4]="!item.clientJson.ShipDetails?.insuranceAmount || item.clientJson.ShipDetails?.insuranceAmount==0"
+      *ngIf="showExtra && !isStore">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Shipping Terms'|translate}}</p>
+      <p class="mb-0 mt-0 font-s"><span>{{item.clientJson.ShipDetails?.reason}}</span> -
+        {{item.clientJson.ShipDetails?.dutyAndTaxesType}} </p>
+    </div>
+    <div class="col-md-2 col-6 pl-1 pr-1 mb-md-0 mb-3"
+      *ngIf="showExtra && item.clientJson.ShipDetails?.insuranceAmount && item.clientJson.ShipDetails?.insuranceAmount>0">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Insurance'|translate}}</p>
+      <p class="mb-0 mt-0 font-s">{{item.clientJson.ShipDetails?.insuranceAmount}}</p>
+    </div>
+    <div class="col-md-2 col-4 pl-4 pl-md-1 pr-1 mb-md-0 mb-3"
+      *ngIf="isStore">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Store Status'|translate}}</p>
+      <p class="mb-0 mt-0 font-s badge" [ngClass]="{ 'badge-success':item.storeOrderStatus=='Processing'}" ><span>
+        
+        <select [(ngModel)]="item.storeOrderStatus" (change)="changeStatus(item)" [disabled]="item.statusReq">
+          <option *ngFor="let val of status" value="{{val.status}}">{{val.status}}</option>
+          <!-- <option value="Paid">Paid</option>
+          <option value="Open">Open</option> 
+          <option value="Close">Close</option>  -->
+        </select>
+        <app-spinner [size]="25" *ngIf="item.statusReq" [colorClass]="'text-primary mx-1'"></app-spinner>
+        </span>
+      <!-- <span>{{item.storeOrderStatus}}</span></p> -->
+        <p class="text-success f-14" *ngIf="item.successMessage!=''">{{item.successMessage}}</p>
+        <p class="text-danger f-14" *ngIf="item.errorMessage!=''">{{item.errorMessage}}</p>
+    </div>
+    <div class="col-md-2 col-4 pl-4 pl-md-1 pr-1 mb-md-0 mb-3"
+      *ngIf="isStore">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Payment Status'|translate}}</p>
+      <p class="mb-0 mt-0 font-s badge" *ngIf="item.storePaymentStatus" [ngClass]="{'badge-warning':item.storePaymentStatus!='paid','badge-success':item.storePaymentStatus=='paid'}"  ><span>{{item.storePaymentStatus}}</span> </p>
+    </div>
+    <div class="col-md-2 col-4 pl-4 pl-md-1 pr-1 mb-md-0 mb-3"
+      *ngIf="isStore">
+      <p class="mb-0 mt-0 font-s">{{'common.edit_excel.Order Date'|translate}}</p>
+      <p class="mb-0 mt-0 font-s"><span><b>{{item.storeOrderDate}}</b></span>   </p>
+    </div>
+  </div>
+  <!--/row-->
+  <div class="row" *ngIf="source=='store'">
+    <div class="col-12">
+       <div class="d-flex flex-row">
+          <input class="form-control height_input" [(ngModel)]="item.comment" [class.border-danger]="item.comment=='' && submitComment" placeholder="Comment"/>
+          <button class="ship_btn white_pre mx-2 height_input" (click)="addComment()">Update Comment</button>
+          
+       </div>
+       <p class="mt-1 text-success" *ngIf="commentMsg!=''">{{commentMsg}}</p>
+       <p class="mt-1 text-danger" *ngIf="commentErrMsg!=''">{{commentErrMsg}}</p>
+    </div>
+ </div>
+</div>
+<!--/t-box-->

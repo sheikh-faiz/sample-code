@@ -1,0 +1,311 @@
+<div class="edit-excel-data">
+    <div class="" *ngFor="let item of excelData; index as i;">
+        <div class="row">
+            <div class="col-sm-6">
+                <label class="form-label"><strong>Destination From</strong></label>
+                <div class="row">
+                    <div class="col-sm-2 pr-0">
+                        <div class="form-group from-country-{{i}}">
+                            <label class="form-label">Country</label>
+                            <div class="positive-relative">
+                            <button class="input f-14 w-100 country-btn" type="text"
+                                (click)="myFunction('fromCountry_'+item.msId,i,'from')" id="" max="100"
+                                autocomplete="off">{{getCountryFullName(item.clientJson.ShipDetails.Shipper.country)}}
+                            </button>
+                            <div id="fromCountry_{{item.msId}}"
+                                class="prefix-dropdown-content from-country-dropdown country-dropdown"
+                                *ngIf="countryShow[i]?.from" [class.show]="countryShow[i]?.from">
+                                <app-country-list [countryDivid]="'fromCountryPhoneDiv'" [showPrefix]="false" [type]="1"
+                                    (assignCountry)="assignCountry($event,'fromCountry_'+item.msId,i,'fromCountry')">
+                                </app-country-list>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-2 px-1">
+                        <div class="form-group">
+                            <label class="form-label">State</label>
+                            <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Shipper.state" />
+                        </div>
+                    </div>
+                    <div class="col-sm-2 px-1">
+                        <div class="form-group">
+                            <label class="form-label">City</label>
+                            <input class="form-control" type="text"
+                                [(ngModel)]="item.clientJson.ShipDetails.Shipper.city" />
+                        </div>
+                    </div>
+                    <div class="col-sm-4 px-1">
+                        <div class="form-group">
+                            <label class="form-label">Street</label>
+                            <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Shipper.street" />
+                        </div>
+                    </div>
+                    <div class="col-sm-2 px-1">
+                        <div class="form-group">
+                            <label class="form-label">PostalCode</label>
+                            <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Shipper.postalCode" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3 pr-0">
+                        <div class="form-group">
+                            <label class="form-label">Phone</label>
+                            <div class="input-group mb-2 from-phone1-{{i}}">
+                                <div class="input-group-prepend">
+                                    <div class="input-group-text"
+                                        (click)="togglePhone('fromPhone1_'+item.msId,i,'from','one')">
+                                        {{item.clientJson.ShipDetails?.Shipper.phonePrefix}}
+                                    </div>
+                                    <div id="fromPhone1_{{item.msId}}"
+                                        class="prefix-dropdown-content from-phone-dropdown country-dropdown"
+                                        *ngIf="phoneShow[i]?.from" [class.show]="phoneShow[i]?.from">
+                                        <app-country-list [countryDivid]="'fromPhone1PhoneDiv'" [showPrefix]="true"
+                                            [type]="1"
+                                            (assignCountry)="assignCountry($event,'fromPhone1_'+item.msId,i,'fromPhone1')">
+                                        </app-country-list>
+                                    </div>
+                                </div>
+                                <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Shipper.phone" />
+
+                            </div>
+                            <div class="mt-1" *ngIf="item.clientJson.ShipDetails.Shipper.phone2!=''">
+                                <label class="form-label">Phone2</label>
+                                <div class="input-group-prepend  from-phone2-{{i}}" >
+                                    <div class="input-group-text"
+                                        (click)="togglePhone('fromPhone2_'+item.msId,i,'from','two')">
+                                        {{item.clientJson.ShipDetails?.Shipper.phonePrefix}}
+                                    </div>
+                                    <div id="fromPhone2_{{item.msId}}"
+                                        class="prefix-dropdown-content from-country-dropdown country-dropdown"
+                                        *ngIf="phoneShow2[i]?.from" [class.show]="phoneShow2[i]?.from">
+                                        <app-country-list [countryDivid]="'fromPhone2PhoneDiv'" [showPrefix]="true"
+                                            [type]="1"
+                                            (assignCountry)="assignCountry($event,'fromPhone2_'+item.msId,i,'fromPhone2')">
+                                        </app-country-list>
+                                    </div>
+                                </div>
+                                <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Shipper.phone2" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 px-1">
+                        <div class="form-group">
+                            <label class="form-label">Contacts</label>
+                            <input class="form-control"
+                                [(ngModel)]="item.clientJson.ShipDetails.Shipper.contactPerson" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3 px-1">
+                        <div class="form-group">
+                            <label class="form-label">AdditionalInstruction</label>
+                            <input class="form-control"
+                                [(ngModel)]="item.clientJson.ShipDetails.Shipper.additionalInstructions" />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3 px-1">
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Shipper.email" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label"><strong>Destination To</strong></label>
+                <div class="row">
+                    <div class="col-sm-2 pr-0">
+                        <div class="form-group to-country-{{i}}">
+                            <label class="form-label">Country</label>
+                            <div class="positive-relative">
+                            <button class="input f-14 w-100 country-btn" type="text"
+                                (click)="myFunction('toCountry_'+item.msId,i,'to')" id="" max="100"
+                                autocomplete="off">{{getCountryFullName(item.clientJson.ShipDetails.Recipient.country)}}
+                            </button>
+                            <div id="toCountry_{{item.msId}}"
+                                class="prefix-dropdown-content to-country-dropdown country-dropdown"
+                                *ngIf="countryShow[i]?.to" [class.show]="countryShow[i]?.to">
+                                <app-country-list [countryDivid]="'toCountryPhoneDiv'" [showPrefix]="false" [type]="1"
+                                    (assignCountry)="assignCountry($event,'toCountry_'+item.msId,i,'toCountry')">
+                                </app-country-list>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-2 px-1">
+                        <div class="form-group">
+                            <label class="form-label">State</label>
+                            <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Recipient.state" />
+                        </div>
+                    </div>
+                    <div class="col-sm-2 px-1">
+                        <div class="form-group">
+                            <label class="form-label">City</label>
+                            <input class="form-control" type="text"
+                                [(ngModel)]="item.clientJson.ShipDetails.Recipient.city" />
+                        </div>
+                    </div>
+                    <div class="col-sm-4 px-1">
+                        <div class="form-group">
+                            <label class="form-label">Street</label>
+                            <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Recipient.street" />
+                        </div>
+                    </div>
+                    <div class="col-sm-2 pl-1">
+                        <div class="form-group">
+                            <label class="form-label">PostalCode</label>
+                            <input class="form-control"
+                                [(ngModel)]="item.clientJson.ShipDetails.Recipient.postalCode" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3 pr-0">
+                        <div class="form-group">
+                            <label class="form-label">Phone</label>
+                            <div class="input-group mb-2 to-phone1-{{i}}">
+                                <div class="input-group-prepend">
+                                    <div class="input-group-text"
+                                        (click)="togglePhone('toPhone1_'+item.msId,i,'to','one')">
+                                        {{item.clientJson.ShipDetails?.Recipient.phonePrefix}}
+                                    </div>
+                                    <div id="toPhone1_{{item.msId}}"
+                                        class="prefix-dropdown-content to-country-dropdown country-dropdown"
+                                        *ngIf="phoneShow[i]?.to" [class.show]="phoneShow[i]?.to">
+                                        <app-country-list [countryDivid]="'toPhone1PhoneDiv'" [showPrefix]="true"
+                                            [type]="1"
+                                            (assignCountry)="assignCountry($event,'toPhone1_'+item.msId,i,'toPhone1')">
+                                        </app-country-list>
+                                    </div>
+                                </div>
+                                <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Recipient.phone" />
+
+                            </div>
+                            <div class="mt-1" *ngIf="item.clientJson.ShipDetails.Recipient.phone2!=''">
+                                <label class="form-label">Phone2</label>
+                                <div class="input-group-prepend to-phone2-{{i}}">
+                                    <div class="input-group-text"
+                                        (click)="togglePhone('toPhone2_'+item.msId,i,'to','two')">
+                                        {{item.clientJson.ShipDetails?.Recipient.phonePrefix}}
+                                    </div>
+                                    <div id="toPhone2_{{item.msId}}"
+                                        class="prefix-dropdown-content to-country-dropdown country-dropdown"
+                                        *ngIf="phoneShow2[i]?.to" [class.show]="phoneShow2[i]?.to">
+                                        <app-country-list [countryDivid]="'toPhone2PhoneDiv'" [showPrefix]="true"
+                                            [type]="1"
+                                            (assignCountry)="assignCountry($event,'toPhone2_'+item.msId,i,'toPhone2')">
+                                        </app-country-list>
+                                    </div>
+                                </div>
+                                <input class="form-control"
+                                    [(ngModel)]="item.clientJson.ShipDetails.Recipient.phone2" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 px-1">
+                        <div class="form-group">
+                            <label class="form-label">Contacts</label>
+                            <input class="form-control"
+                                [(ngModel)]="item.clientJson.ShipDetails.Recipient.contactPerson" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3 px-1">
+                        <div class="form-group">
+                            <label class="form-label">AdditionalInstruction</label>
+                            <input class="form-control"
+                                [(ngModel)]="item.clientJson.ShipDetails.Recipient.additionalInstructions" />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3 pl-0">
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.Recipient.email" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.documentDescription" />
+                </div>
+            </div>
+            <div class="col-sm-1 px-1">
+                <div class="form-group">
+                    <label class="form-label">Custom Value</label>
+                    <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.estimatePackageValue" />
+                </div>
+            </div>
+            <div class="col-sm-3 px-1">
+
+                <div class="form-group">
+                    <label class="form-label">Parcel Details</label>
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col p-0">
+                                <span>QTY</span>
+                                <input class="form-control"
+                                    [(ngModel)]="item.clientJson.ShipDetails.Packages[0].quantity" />
+                            </div>
+                            <div class="col">
+                                <span>Weight</span>
+                                <input class="form-control"
+                                    [(ngModel)]="item.clientJson.ShipDetails.Packages[0].weight" />
+                            </div>
+                            <div class="col p-0">
+                                <span>Length</span>
+                                <input class="form-control"
+                                    [(ngModel)]="item.clientJson.ShipDetails.Packages[0].length" />
+                            </div>
+                            <div class="col p-0">
+                                <span>Width</span>
+                                <input class="form-control"
+                                    [(ngModel)]="item.clientJson.ShipDetails.Packages[0].width" />
+                            </div>
+                            <div class="col p-0">
+                                <span>Height</span>
+                                <input class="form-control"
+                                    [(ngModel)]="item.clientJson.ShipDetails.Packages[0].height" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-2 px-1">
+                <div class="form-group">
+                    <label class="form-label">Reason</label>
+                    <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.reason" />
+                </div>
+            </div>
+            <div class="col-sm-2 px-1">
+                <div class="form-group">
+                    <label class="form-label">manufactured</label>
+                    <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.manufactured" />
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label class="form-label">Shipping Terms</label>
+                    <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.dutyAndTaxesType" />
+                </div>
+            </div>
+            
+            <div class="col-sm-1">
+                <div class="form-group">
+                    <label class="form-label">vat_Taxid</label>
+                    <p>{{item.clientJson.ShipDetails.Vat_TaxId}}</p>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group">
+                    <label class="form-label">Insurance</label>
+                    <input class="form-control" [(ngModel)]="item.clientJson.ShipDetails.insuranceAmount" />
+                </div>
+            </div>
+        </div>
+        <div class="row one-row">
+            
+        </div>
+        <hr />
+    </div>
+</div>

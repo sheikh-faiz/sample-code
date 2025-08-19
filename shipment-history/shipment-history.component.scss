@@ -1,0 +1,18 @@
+.heading {
+    font-size: 30px;
+    font-style: bold;
+    color: #33373e;
+}
+h5 {
+    margin-bottom: 5px;
+}
+.card {
+    border: none !important;
+}
+::ng-deep {
+    app-service-logo {
+      .c_logos{
+        width: 67px !important;
+      }
+    }
+  }

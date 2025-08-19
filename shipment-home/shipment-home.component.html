@@ -1,0 +1,424 @@
+<div class="d-flex justify-content-center">
+    <div class="shipment-home">
+        <app-searchbox  *ngIf="isBrowser" [isAcccount]="true"></app-searchbox>
+        <div class="my-search">
+            <div class="my_order mt-5" #myOrderEle *ngIf="isShowSearchHistory">
+                 <div class="row order_status d-flex align-items-end">
+                    <div class="order-2 order-lg-1 p-0 mt-2">
+                        <ul class="order-type d-flex m-0 text-center">
+                            <li class="col-6" [ngClass]="{active:
+                                this.isloadUserSearch}"
+                                (click)="loadUserSearch()">
+                                <h5>{{'common.shipment_home.mysearch' |translate}}</h5> 
+                            </li>
+                            <li class="col-8" [ngClass]="{active:
+                                this.isIncompleteOrders}"
+                                (click)="fetchOrder('pending')">
+                                <h5>{{'common.shipment_home.Incomplete Orders' |translate}}</h5> 
+                            </li>
+                        </ul>
+                    </div> 
+                </div>
+                <div class="row order_status-tl" >
+                    <div class="col-md-12 px-0 my_order_table">
+                        <div  *ngIf="isloadUserSearch" class="load-search-box">
+                            <ngx-datatable #myTable class="material expandable tbl-header"
+                            
+                                [rows]="rows"  [columns]="columns" [headerHeight]="50"
+                                [footerHeight]="50" [loadingIndicator]=""
+                                rowHeight="auto" [limit]="5" [columnMode]="'force'"
+                                [scrollbarH]="true" [externalPaging]="false"
+                                [reorderable]="reorderable" >
+                                
+                                <ngx-datatable-column [width]="width" name="Destinations">
+                                    <ng-template ngx-datatable-cell-template
+                                    let-rowIndex="rowIndex" let-value="value" let-row="row">
+                                        <div class="d-flex justify-content-md-between justify-content-around mb-2 from-to" >
+                                            <div class="text-center">
+                                                {{row.Shipper?.street}} {{row.Shipper?.city}} {{row.Shipper?.state}} {{row.Shipper?.country}} - {{row.Shipper?.postalCode}} 
+                                            </div>  
+                                            <div class="text-center">----</div> 
+                                            <div class="text-center">
+                                                {{row.Recipient?.street}} {{row.Recipient?.city}} {{row.Recipient?.state}} {{row.Recipient?.country}} - {{row.Recipient?.postalCode}} 
+                                            </div>  
+                                        </div>
+                                        <div class="parcel-list">
+                                            <ng-container *ngFor="let pkg of row.Packages; let i = index;">      
+                                                <p class="m-0" *ngIf="i < 2 || row.Packages[2].show == true">
+                                                    {{pkg.quantity}}{{'common.shipment_home.parcel' |translate}},{{pkg.weight}}{{row.unitOfMeasurement?.split("_")[1]}}, {{pkg.length}}*{{pkg.width}}*{{pkg.height}} {{row.unitOfMeasurement?.split("_")[0]}}
+                                                </p>
+                                                <div *ngIf="row.Packages.length > 2 && i == (row.Packages.length -1)">
+                                                    <a role="button"  *ngIf="!row.Packages[2].show" (click)="row.Packages[2].show=true"> {{'common.shipment_home.showmore' |translate}}</a>
+                                                    <a role="button"  *ngIf="row.Packages[2].show" (click)="row.Packages[2].show=false">{{'common.shipment_home.showless' |translate}}</a>
+                                                </div>                                        
+                                            </ng-container>
+                                        </div>
+                                    </ng-template>
+                                </ngx-datatable-column>
+                                <ngx-datatable-column [width]="85" name="Items">
+                                    <ng-template ngx-datatable-cell-template
+                                        let-value="value" let-row="row" >
+                                        <div class="">
+                                        <span class="pkg-items py-1"> {{'common.shipment_home.items' |translate}} : {{getTotalPackageItems(row)}} </span>
+                                        </div>
+                                    </ng-template>
+                                </ngx-datatable-column>
+                                <ngx-datatable-column [width]="150" name="Weight">
+                                    <ng-template ngx-datatable-cell-template let-expanded="expanded"
+                                        let-value="value" let-row="row" >
+                                        <div class="">
+                                        <span class="pkg-items  py-1"> {{'common.shipment_home.totalweight' |translate}}  : {{getTotalPackageWeight(row)}} </span>
+                                        </div>
+                                    </ng-template>
+                                </ngx-datatable-column>
+                                <ngx-datatable-column [width]="120" >
+                                    <ng-template ngx-datatable-cell-template
+                                        let-value="value" let-rowIndex="rowIndex" let-row="row">
+                                        <div class="">
+                                            <button class="btn-mysearch border-0" (click)="search(rowIndex)"><b>{{'common.shipment_home.search' |translate}}</b></button>
+                                        </div>
+                                    </ng-template>
+                                </ngx-datatable-column>
+                            </ngx-datatable>  
+                        </div>
+                        <div *ngIf="isIncompleteOrders">
+                            <div class="row order_status-tl">
+                                <div class="col-md-12 px-2 my_order_table">
+                                   <ngx-datatable #myTable class="material fullscreen" [rows]="rows" [columns]="columns" [headerHeight]="50"
+                                      [footerHeight]="50" [loadingIndicator]="loading" [limit]="6" [rowHeight]="height" [columnMode]="'force'"
+                                      [scrollbarH]="true" [scrollbarV]="true"   [reorderable]="reorderable" >
+                                      
+                                      <ngx-datatable-row-detail [rowHeight]="'auto'" #myDetailRow>
+                          
+                                         <ng-template let-row="row" let-expanded="expanded" let-rowIndex="rowIndex"
+                                            ngx-datatable-row-detail-template>
+                          
+                                            <div class="txt-light-blue padding-1">
+                                               <div class="fw-13 mt-2 d-flex w-100">
+                                                  <div class="col px-0 mr-2">
+                                                  </div>
+                                               </div>
+                          
+                                               <div class="row px-2">
+                                                  <div class="float-left"
+                                                     *ngIf="row.more_weight_info[0]!=undefined && !row.more_weight_info[0].res &&  row.more_weight_info[0].res!='equal'"><button
+                                                        class="btn btn-primary" >Download</button></div>
+                                               </div>
+                                               <div class="row fw-13 mt-2">
+                                                  <div class="col-lg-6 col-md-12 col-sm-12">
+                          
+                                                     <div id="weight_{{rowIndex}}">
+                                                        <p><b> PickupId: {{row.more_weight_summary[0].pickupId}}</b>&nbsp;&nbsp;&nbsp;&nbsp; <b>
+                                                              AWB: {{row.more_weight_summary[0].shippingAuthorization}}</b>
+                                                           &nbsp;&nbsp;&nbsp;&nbsp; <b> {{'home.ord.weight'|translate}}({{'home.ord.decleare'|translate}}/{{'home.ord.charged'|translate}}):
+                                                              {{row.more_weight_summary[0].totalWeight}}{{row.more_weight_summary[0].weightUnit}}/{{row.more_weight_summary[0].totalCourierWeight}}{{row.more_weight_summary[0].totalCourierWeight?row.more_weight_summary[0].weightUnit:''}}</b>
+                                                        </p>
+                                                        <div *ngFor="let tracData of row.more_weight_info; index as i">
+                                                           <ng-container *ngIf="!tracData.res && tracData.res!='equal'">
+                                                              <div class="mt-4 height-10" *ngIf="i%6==0 && i>1 && showSection"  ></div>
+                                                              <p class="text-center"><b>Piece{{i+1}} ({{tracData.location}}):</b></p>
+                                                              <p><b>{{'home.ord.User Declaration'|translate}}:</b>
+                                                                 {{tracData.weight}}<small>{{tracData.weightUnit}}</small>,
+                                                                 {{tracData.height}}*{{tracData.width}}*{{tracData.length}}<small>CM</small>
+                                                                 (<span class="my_order_dim_weight">{{'home.ord.dimWeight'|translate}}</span>
+                                                                 {{tracData.dimWeigh}}<small>{{tracData.weightUnit}})</small></p>
+                                                              <p><b>{{'home.ord.Courier Declaration'|translate}}:</b>
+                                                                 {{tracData.courierWeight}}<small>{{tracData.weightUnit}}</small>,
+                                                                 {{tracData.courierHeight}}*{{tracData.courierWidth}}*{{tracData.courierLength}}<small>CM</small>
+                                                                 (<span class="my_order_dim_weight">{{'home.ord.dimWeight'|translate}}</span>
+                                                                 {{tracData.courierDimWeigh}}<small>{{tracData.weightUnit}})</small></p>
+                                                              <p><b>{{'home.ord.Weight(Declare/Chrged)'|translate}}</b>
+                                                                 {{tracData.weight}}<small>{{tracData.weightUnit}}</small> /
+                                                                 {{courierWeight(tracData.courierWeight,tracData.courierDimWeigh)}}<small>{{tracData.weightUnit}}</small>
+                                                              </p>
+                                                           </ng-container>
+                                                        </div>
+                                                     </div>
+                                                  </div>
+                                               </div>
+                                            </div>
+                                         </ng-template>
+                                      </ngx-datatable-row-detail>
+                                      
+                                      <ngx-datatable-column name="{{'home.ord.Order Id'|translate}}" prop="shippingAuthorization" *ngIf="!show"
+                                         [width]="width">
+                                         <ng-template ngx-datatable-cell-template let-expanded="expanded" ngx-datatable-cell-template
+                                            let-value="value" let-row="row">
+                                            <a class="link_class" (click)="sendCourier(row.courierId, row.shippingAuthorization )">
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.shippingAuthorization,'first')">{{searchFirstMatch(row.shippingAuthorization)}}</span>
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.shippingAuthorization,'middle')">{{searchMiddleText(row.shippingAuthorization)}}</span>
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.shippingAuthorization,'last')">{{searchEndText(row.shippingAuthorization)}}</span>
+                                            </a>
+                          
+                                         </ng-template>
+                                      </ngx-datatable-column>
+                                      <ngx-datatable-column name="{{'home.ord.date'|translate}}" prop="itime" [width]="width + 6"
+                                         [class.scroll-horz]="false">
+                                         <ng-template ngx-datatable-cell-template let-expanded="expanded" ngx-datatable-cell-template
+                                            let-value="value" let-row="row">
+                                            <p class="date">
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.itime,'first')">{{searchFirstMatch(row.itime)}}</span>
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.itime,'middle')">{{searchMiddleText(row.itime)}}</span>
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.itime,'last')">{{searchEndText(row.itime)}}</span>
+                                            </p>
+                                            <a href="javascript:void(0)" [class.datatable-icon-down]="!expanded" class="mobile_expand"
+                                               [class.datatable-icon-up]="expanded" title="Expand/Collapse Row"
+                                               (click)="toggleExpandRow1(row,expanded)">
+                                            </a>
+                                         </ng-template>
+                                      </ngx-datatable-column>
+                                      <ngx-datatable-column [cellClass]="'weight'" [headerClass]="'weight_column_class'"
+                                         name="{{'home.ord.weight'|translate}}({{'home.ord.decleare'|translate}}/{{'home.ord.charged'|translate}})" prop="weight"
+                                         [width]="width">
+                                         <ng-template let-column="column" ngx-datatable-header-template>
+                                            <div class="weight_column">
+                                               <span>{{'home.ord.weight'|translate}}</span><span>({{'home.ord.decleare'|translate}}/</span>
+                                               <span>{{'home.ord.charged'|translate}})</span>
+                                            </div>
+                                         </ng-template>
+                                         <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                                            <p class="weight text-center m-0 txt-light-blue">
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.weight,'first')">{{searchFirstMatch(row.weight+row.weightUnit+'/'+manageWeightText(row.weightToChargeAfterPickup,row.weightUnit))}}
+                                               </span>
+                                               <span [class.text_selected]="searchMatchClass(row.weight,'middle')">{{
+                                                  searchMiddleText(row.weight+row.weightUnit+'/'+manageWeightText(row.weightToChargeAfterPickup,row.weightUnit))
+                                                  }} </span>
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.weight,'last')">{{searchEndText(row.weight+row.weightUnit+'/'+manageWeightText(row.weightToChargeAfterPickup,row.weightUnit))}}
+                                               </span>
+                                            </p>
+                                            <div *ngIf="windowSize < 1330" class="mt-3 d-flex from-to  position-absolute align-items-center">
+                                               <div class="from fw-11 txt-light-blue">
+                                                  <img src="{{assetUrl}}/images/icons/map-pin-line.svg">
+                                                  <label>
+                                                     <lavel>
+                                                        <span class="fw-13"
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.name,'first')">{{searchFirstMatch(row.shipClientJson.Shipper.name)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.name,'middle')">{{searchMiddleText(row.shipClientJson.Shipper.name)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.name,'last')">{{searchEndText(row.shipClientJson.Shipper.name)}}</span>
+                                                     </lavel>
+                                                  </label>
+                                                  <br>
+                                                  <span class="distination">
+                                                     <lavel>
+                                                        <span class="fw-13"
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.country,'first')">{{searchFirstMatch(row.shipClientJson.Shipper.country)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.country,'middle')">{{searchMiddleText(row.shipClientJson.Shipper.country)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.country,'last')">{{searchEndText(row.shipClientJson.Shipper.country)}}</span>
+                                                     </lavel>
+                                                     , {{row.shipClientJson.Shipper.city}}
+                                                  </span>
+                                                  <span class="distination">{{row.shipClientJson.Shipper.street}},</span>
+                                                  <span class="fw-11"> {{row.shipClientJson.Shipper.postalCode}}</span>
+                                               </div>
+                                               
+                                               <div class="px-2 to">
+                                                  <div class="to txt-light-blue">
+                                                     <img src="{{assetUrl}}/images/icons/map-pin-3-line.svg">
+                                                     <label><span class="fw-13">{{row.shipClientJson.Recipient.name}}</span></label>
+                                                     <br>
+                                                     <span class="distination">{{row.shipClientJson.Recipient.country}},
+                                                        {{row.shipClientJson.Recipient.city}}</span>
+                          
+                                                     <span class="distination">
+                                                        {{row.shipClientJson.Recipient.street}},
+                                                     </span>
+                                                     <span class="fw-11">
+                                                        {{row.shipClientJson.Recipient.postalCode}}
+                                                     </span>
+                                                  </div>
+                                               </div>
+                                            </div>
+                                         </ng-template>
+                                      </ngx-datatable-column>
+                                      <ngx-datatable-column *ngIf="!show" [cellClass]="'pickup'" name="{{'home.ord.pickup'|translate}}" prop="pickupId"
+                                         [width]="width">
+                                         <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                                            <p class="text-center">
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.pickupId,'first')">{{searchFirstMatch(row.pickupId)}}</span>
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.pickupId,'middle')">{{searchMiddleText(row.pickupId)}}</span>
+                                               <span
+                                                  [class.text_selected]="searchMatchClass(row.pickupId,'last')">{{searchEndText(row.pickupId)}}</span>
+                                            </p>
+                                         </ng-template>
+                                      </ngx-datatable-column>
+                                      <ngx-datatable-column [cellClass]="'total_price'" name="{{'home.ord.Total price'|translate}}" prop="payment"
+                                         [width]="width">
+                                         <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                                            <p class="text-center">
+                                               <span class="price" title="{{row.payment}}">
+                                                  {{row.payment}} {{getCurrencySymbol(row.currency)}}
+                                               </span>
+                                            </p>
+                                         </ng-template>
+                                      </ngx-datatable-column>
+                                      <ngx-datatable-column name="{{'home.ord.courier'|translate}}" prop="shippingAuthorization" [width]="width">
+                                         <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                                            <img class="courier " loading="lazy" src="{{assetUrl}}/images/courier_logos/{{courier_logos(row.courierId)}}">
+                                            <div>
+                                            </div>
+                                         </ng-template>
+                                      </ngx-datatable-column>
+                                      <ngx-datatable-column *ngIf="!show" name="{{'home.ord.Destination'|translate}}" prop="payment"
+                                         class="destination" [width]="destinationWidth">
+                                         <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                                            <div class="d-flex">
+                                               <div class="from">
+                                                  <img src="{{assetUrl}}/images/icons/map-pin-line.svg">
+                                                  <label>
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.name,'first')">{{searchFirstMatch(row.shipClientJson.Shipper.name)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.name,'middle')">{{searchMiddleText(row.shipClientJson.Shipper.name)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.name,'last')">{{searchEndText(row.shipClientJson.Shipper.name)}}</span>
+                                                     </lavel>
+                                                  </label>
+                                                  <br>
+                                                  <span class="distination">
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.country,'first')">{{searchFirstMatch(row.shipClientJson.Shipper.country)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.country,'middle')">{{searchMiddleText(row.shipClientJson.Shipper.country)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.country,'last')">{{searchEndText(row.shipClientJson.Shipper.country)}}</span>
+                                                     </lavel>
+                                                     ,
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.city,'first')">{{searchFirstMatch(row.shipClientJson.Shipper.city)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.city,'middle')">{{searchMiddleText(row.shipClientJson.Shipper.city)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.city,'last')">{{searchEndText(row.shipClientJson.Shipper.city)}}</span>
+                                                     </lavel>
+                                                  </span>
+                                                  <span class="distination">
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.street,'first')">{{searchFirstMatch(row.shipClientJson.Shipper.street)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.street,'middle')">{{searchMiddleText(row.shipClientJson.Shipper.street)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.street,'last')">{{searchEndText(row.shipClientJson.Shipper.street)}}</span>
+                                                     </lavel>
+                                                     ,
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.postalCode,'first')">{{searchFirstMatch(row.shipClientJson.Shipper.postalCode)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.postalCode,'middle')">{{searchMiddleText(row.shipClientJson.Shipper.postalCode)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Shipper.postalCode,'last')">{{searchEndText(row.shipClientJson.Shipper.postalCode)}}</span>
+                                                     </lavel>
+                                                  </span>
+                                               </div>
+                                               <span class="draw">------</span>
+                                               <div class="to">
+                                                  <img src="{{assetUrl}}/images/icons/map-pin-3-line.svg">
+                                                  <img src="{{assetUrl}}/images/icons/map-pin-line.svg">
+                                                  <label>
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.name,'first')">{{searchFirstMatch(row.shipClientJson.Recipient.name)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.name,'middle')">{{searchMiddleText(row.shipClientJson.Recipient.name)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.name,'last')">{{searchEndText(row.shipClientJson.Recipient.name)}}</span>
+                                                     </lavel>
+                                                  </label>
+                                                  <br>
+                                                  <span class="distination">
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.country,'first')">{{searchFirstMatch(row.shipClientJson.Recipient.country)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.country,'middle')">{{searchMiddleText(row.shipClientJson.Recipient.country)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.country,'last')">{{searchEndText(row.shipClientJson.Recipient.country)}}</span>
+                                                     </lavel>
+                                                     ,
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.city,'first')">{{searchFirstMatch(row.shipClientJson.Recipient.city)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.city,'middle')">{{searchMiddleText(row.shipClientJson.Recipient.city)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.city,'last')">{{searchEndText(row.shipClientJson.Recipient.city)}}</span>
+                                                     </lavel>
+                                                  </span>
+                                                  <span class="distination">
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.street,'first')">{{searchFirstMatch(row.shipClientJson.Recipient.street)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.street,'middle')">{{searchMiddleText(row.shipClientJson.Recipient.street)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.street,'last')">{{searchEndText(row.shipClientJson.Recipient.street)}}</span>
+                                                     </lavel>
+                                                     ,
+                                                     <lavel>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.postalCode,'first')">{{searchFirstMatch(row.shipClientJson.Recipient.postalCode)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.postalCode,'middle')">{{searchMiddleText(row.shipClientJson.Recipient.postalCode)}}</span>
+                                                        <span
+                                                           [class.text_selected]="searchMatchClass(row.shipClientJson.Recipient.postalCode,'last')">{{searchEndText(row.shipClientJson.Recipient.postalCode)}}</span>
+                                                     </lavel>
+                                                  </span>
+                                               </div>
+                                            </div>
+                                         </ng-template>
+                                      </ngx-datatable-column>
+                                      <div *ngIf="!show">
+                                         <ngx-datatable-column name="Status" *ngIf="orderType !='pending'" [width]="width">
+                                            <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                                               <span *ngIf="!row.isCancelled && !row.isDelivered">
+                                                  {{'home.ord.pickup' |translate}}
+                                               </span>
+                                               <span *ngIf="row.isCancelled">
+                                                  {{'home.ord.cancelled' |translate}}
+                                                  <span>{{row.itime}}</span>
+                                               </span>
+                                               <span *ngIf="row.isDelivered">
+                                                  {{'home.ord.delivered' |translate}}
+                                               </span>
+                                            </ng-template>
+                                         </ngx-datatable-column>
+                                      </div>
+                                      
+                                      <ngx-datatable-column *ngIf="orderType == 'pending'">
+                                         <ng-template ngx-datatable-cell-template let-value="value" let-row="row" let-rowIndex="rowIndex">
+                                            <div class="font-weight-bold text-primary"><a (click)="completeOrder( row.pickupId )">
+                                                  {{'home.ord.completeyourorder' |translate}}</a>
+                                            </div>
+                                         </ng-template>
+                                      </ngx-datatable-column>
+                                   </ngx-datatable>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>

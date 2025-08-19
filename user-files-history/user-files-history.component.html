@@ -1,0 +1,69 @@
+<div class="ufh-panel">
+    <div class="ufh-head d-none justify-content-between cursor_pointer align-items-center mb-2"
+        (click)="hideShow.show=!hideShow.show">
+        <div class=""></div>
+        <label><b>My Files</b></label>
+        <div class="carets mr-3 ">
+            <i *ngIf="hideShow?.show" class="fa fa-angle-up fa-lg"></i>
+            <i *ngIf="!hideShow?.show" class="fa fa-angle-down fa-lg"></i>
+        </div>
+    </div>
+    <div class="ufh-body">
+        <div class="row" *ngIf="loading">
+            <div class="col-md-2">
+                <div class="data-progress mb-3"></div>
+            </div>
+            <div class="col-md-2">
+                <div class="data-progress mb-3"></div>
+
+            </div>
+            <div class="col-md-2">
+                <div class="data-progress mb-3"></div>
+
+            </div>
+            <div class="col-md-2">
+                <div class="data-progress mb-3"></div>
+
+            </div>
+        </div>
+        <!-- <div class="data-progress mb-3"></div>
+        <div class="data-progress mb-3"></div>
+        <div class="data-progress mb-2"></div> -->
+
+        <div class="row px-2" *ngIf="hideShow?.show">
+            <div class="col-md-2 ufh-data mx-1 mt-1  position-relative" *ngFor="let item of historyData"
+                [class.active]="item.excelGroupId && selectId==item.excelGroupId">
+                <div class="d-flex justify-content-between h-100 uth-data-tab position-relative"
+                    (click)="laodHistoryData(item)">
+                    <div class="d-flex flex-column">
+                        <span class="ufh-file-name">{{item.name}}</span>
+                        <span class="ufh-file-date">{{item.iTime}} &nbsp;
+                            <span class="ufh-file-date" (click)="laodHistoryData(item)">({{item.excelGroupId}})</span>
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between mt-auto flex-column">
+                        <div></div>
+                    </div>
+                </div>
+                <span class="ufh-remove-file position-absolute top-0" mwlConfirmationPopover
+                    [popoverTitle]="popoverTitle" [popoverMessage]="popoverMessage" placement="left"
+                    (confirm)=" removeFile($event,item.excelGroupId)">
+                    <img src="{{assetUrl}}/images/svg/trashCanBlue.svg" class="trashIcon">
+                </span>
+                <div class="three_dot_dropdown_container position-absolute">
+                    <div ngbDropdown class="d-inline-block">
+                        <button type="button" class="border_none p-0 three_dot_dropdown btn btn-outline-primary"
+                            id="dropdownBasic1" ngbDropdownToggle>
+                            <i class="fa fa-ellipsis-h theme_text_color" aria-hidden="true"></i>
+
+                        </button>
+                        <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                            <button (click)="openDefaultInvoice.emit(item.excelGroupId)" ngbDropdownItem>Default Commercial
+                                Invoice</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>

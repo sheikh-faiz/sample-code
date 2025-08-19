@@ -1,0 +1,286 @@
+@import "../../../../variables.scss";
+.edit-excel-data {
+  padding: 10px;
+  // border: 1px solid #ccc;
+  .non-editable{
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .no-pointer{
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .form-label {
+    text-transform: capitalize;
+  }
+  input:focus ~ span,
+  input:valid ~ span {
+    top: -20px;
+    font-size: 14px;
+    color: #5264ae;
+  }
+  .form_input{
+    text-align: unset;
+  }
+  .bdr-shodow {
+    border-radius: 15px;
+    box-shadow: 0px 0px 10px #cccccc;
+  }
+  .hide-section {
+    color: #333;
+    font-size: 20px;
+    border: 1px solid;
+    border-radius: 50%;
+    padding-left: 8px;
+    padding-top: 3px;
+    padding-right: 8px;
+    cursor: pointer;
+    padding-bottom: 3px;
+  }
+  span {
+    color: #999;
+    font-size: 12px;
+    font-weight: normal;
+    pointer-events: none;
+    top: -16px;
+    transition: 0.2s ease all;
+    -moz-transition: 0.2s ease all;
+    -webkit-transition: 0.2s ease all;
+  }
+ 
+  .seperate_border {
+    border-left: 1px solid #3333335e;
+  }
+  .error {
+    color: red;
+  }
+  .dollarsign {
+    padding: 7px;
+    background: #0487d5;
+    color: #fff;
+    padding-left: 15px;
+    padding-right: 16px;
+    font-size: 16px;
+  }
+  .units {
+    padding: 7px;
+    border: 1px solid #ccc;
+    color: #0487d5 !important;
+    font-weight: 500;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .extra_phone {
+    position: absolute;
+    font-size: 11px;
+    top: 39px;
+    left: 0;
+    color: #0487d5;
+    text-decoration: underline;
+  }
+  label.form-label {
+    font-size: 12px;
+    margin-bottom: 0 !important;
+  }
+  .input-group-prepend {
+    cursor: pointer;
+  }
+  .input-group-text {
+    img {
+      width: 16px;
+    }
+  }
+}
+.date-image {
+  background-color: #0487d5;
+  padding-left: 10px;
+  padding-right: 10px;
+  padding-top: 8px;
+  padding-bottom: 3px;
+  border: none;
+}
+.collection {
+  border: 1px solid #ccc;
+  height: 40px;
+  .arrow {
+    background-color: #707070;
+    width: 12px;
+    height: 12px;
+    display: flex;
+    -webkit-clip-path: polygon(0 0%, 100% 0, 100% 100%, 0 0%);
+    clip-path: polygon(0 0%, 100% 0, 100% 100%, 0 0%);
+    transform: rotate(135deg);
+    pointer-events: none;
+    transition-duration: 0.3s;
+    position: absolute;
+    right: 6px;
+    top: 10px;
+    cursor: pointer;
+  }
+}
+
+.edit-excel-data {
+  .show {
+    display: block !important;
+  }
+  #edit_excel_field_from,#edit_excel_field_to {
+    width: 100%;
+    height: 38px;
+    min-height: 38px;
+    // padding: 10px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    letter-spacing: 0px;
+    color: #6b6b6b;
+    outline: none;
+    background: #fcfcfc;
+    border: 1px solid #afb0b1;
+  }
+}
+.edit-mode .blure {
+  z-index: 50;
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0px;
+  left: 0px;
+  background-color: rgba(0, 0, 0, 0.4);
+}
+
+
+.user-info{
+  font-size: 14px !important;
+  color: #000!important;
+}
+.f-12{
+  font-size: 12px;
+}
+.border_right{
+  border-right: 1px solid #ccc;
+}
+.search-nav-link {
+  width: 100%;
+  font-size: 16px;
+  color: #bfbfbf;
+  text-transform: capitalize;
+  background: inherit;
+  display: flex;
+  align-items: center;
+  padding: 3px 10px 4px 5px;
+  font-weight: 400;
+  margin-left: 12px;
+
+  @media only screen and (max-width: 1660px) {
+    font-size: 14px;
+    padding: 6px 25px 6px 10px;
+    margin-left: 7px;
+  }
+
+  svg {
+    width: 19px;
+    height: 14px;
+  }
+  &.active,
+  &:focus,
+  &:hover {
+    color: $activeLink;
+
+    background: #ffffff;
+    border: 1px solid #0487d5;
+    border-radius: 5px !important;
+    box-shadow: none;
+
+    svg {
+      path {
+        fill: $svgColorActive;
+      }
+    }
+  }
+
+  svg {
+    max-width: 22px;
+    margin-right: 6px;
+    @media only screen and (max-width: 600px) {
+      max-width: 12px;
+      margin-right: 5px;
+    }
+  }
+}
+.valid-field{
+  border: 1px solid #f00808;
+}
+.notes {
+  display: flex;
+  height: 60px;
+  flex-wrap: wrap;
+  // align-content: flex-end;
+}
+.ship_button{
+  background-color: #2A9D8F; 
+  color: #fff;
+    text-align: center;
+    padding: 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border: none !important;
+}
+.p-boxes {
+  display: flex;
+  height: 183px;
+  flex-wrap: wrap;
+  align-content: flex-end;
+}
+.vat_text_buttton{
+  font-size: 13px;
+  border: 1px solid #afb0b1 !important;
+}
+.coupon-section{
+  padding: 11px;
+  padding-left: 5px;
+  padding-right: 5px;
+  // border: 1px solid #a19c9c;
+  // background: #cccccc45;
+  border-radius: 2px;
+}
+.collapse_border{
+  border-bottom: 2px solid #ccc;
+  i{
+    font-size: 30px;
+  }
+}
+.from_to_text{
+  color: #6b6b6b;
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0px;
+    white-space: pre;
+}
+.check_input{
+  width: 15px;
+  display: inline;
+}
+.margin{
+  margin-top: 46px;
+}
+
+.ship_btn{
+  background-color: #2A9D8F;
+  font-size: 12px;
+  text-align: center;
+  padding: 6px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  color: #fff;
+  align-items: center;
+  cursor: pointer;
+  transition-duration: 0.3s;
+  border: none;
+}
+.height_input{
+  height: 30px;
+}
+.color-01 {
+  color: $themeColor;
+}

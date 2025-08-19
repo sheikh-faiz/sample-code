@@ -1,0 +1,136 @@
+.ufh-panel {
+  .ufh-head {
+    border-bottom: 1px solid #cccccc9e;
+    margin-left: -17px;
+    margin-right: -16px;
+
+    label {
+      color: #00466f;
+      font-weight: 500;
+      font-size: 16px;
+    }
+  }
+
+  .fa-lg {
+    font-size: 2.5em !important;
+  }
+
+  @keyframes skeletonShimmer {
+    0% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: .6;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .ufh-body {
+    .data-progress {
+      border-radius: 11px;
+      // background: #EDF3F2;
+      min-height: 76px;
+
+      &::before {
+        background: rgba(0, 0, 0, 0);
+        content: "";
+        position: relative;
+        
+        background-color: #d2d8d7;
+        background-size: cover;
+        background-repeat: no-repeat;
+        display: block;
+        width: 100%;
+        height: 64px;
+        border-radius: 13px;
+        animation-name: skeletonShimmer;
+        animation-delay: 1.4s;
+        animation-duration: 1.4s;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+        animation-direction: normal;
+      }
+    }
+
+    .ufh-data {
+      border: 1px solid #cccccc9e;
+      padding: 5px;
+      border-radius: 4px;
+      box-shadow: 0px 6px 30px rgb(0 0 0 / 6%);
+      cursor: pointer;
+
+      span {
+        font-size: 14px;
+        color: #2a9d8f;
+        font-weight: 500;
+      }
+
+      &.active {
+        span {
+          color: #2a9d8f;
+          font-weight: 800;
+        }
+      }
+
+      .ufh-file-name {
+        margin-bottom: 4px !important;
+      }
+
+      .ufh-file-date {
+        font-size: 12px;
+        margin-bottom: 2px;
+        font-weight: 400;
+      }
+
+      .ufh-remove-file {
+        border-radius: 25%;
+        line-height: 1;
+        height: 20px;
+        font-size: 13px;
+        padding-left: 4px;
+        padding-right: 5px;
+
+        img {
+          width: 12px;
+        }
+      }
+
+      &.active {
+        background: #8dccefbf;
+        border: 1px solid #12b3e1 !important;
+      }
+    }
+  }
+
+  .spinner-border {
+    width: 12px;
+    height: 12px;
+    border: 0.2em solid currentColor;
+  }
+}
+.ufh-remove-file{
+  z-index: 100;
+  top: 9px;
+}
+.three_dot_dropdown_container{
+  z-index: 1000;
+  top: 27px;
+}
+.three_dot_dropdown{
+  background-color: transparent !important;
+  border: none !important;
+  &:hover{
+    background-color: transparent;
+    border: none;
+  }
+  &::after{
+    content: none;
+  }
+  &:focus{
+    box-shadow: none !important;
+  }
+}

@@ -1,0 +1,132 @@
+<div class="wrapper w-100">
+    <div class="mt-2 loadfile-data" *ngIf="!isEdit">
+       <div class="row d-flex justify-content-between " *ngIf="sendExcelData.length>0">
+          <div class="col-md-6">
+             <input type="checkbox" class="checkall"  (change)="selectAllExcelRow($event)" > <strong> Select All</strong>
+          </div>
+          <div class="col-md-6 ">
+             <div class="d-flex justify-content-end"><span><strong>Total Amount:{{selectedCurrency.symbol}}{{allTotal.toFixed(2)}}</strong></span>  <span class="mx-4"><strong>Total Amount(selected): {{selectedCurrency.symbol}}{{rowtotal.toFixed(2)}}</strong></span><span class="mx-4"><strong>Total Used Amount: {{selectedCurrency.symbol}}{{usedAmount.toFixed(2)}}</strong></span></div>  
+          </div>
+       </div>
+       <div class="px-0 mx-0" *ngFor="let item of sendExcelData; index as i;"
+          [class.borderd]="editedExcelRowId==item.msId">
+          <div class="list w-100 border my-2" *ngIf="!isExcelRowEdit[i]" [class.bg-grey]="i % 2 != 0">
+             <div class="row px-3">
+                <div class="col-md-6 px-0">
+                   <app-excel-row [item]="item" [i]="i+1" [calculateCallStarted]="calculateCallStarted"
+                      [sendingParcel]="sendingParcel" (sendSelectedValue)="selectedValue($event)" ></app-excel-row>
+                </div>
+                <div class="col-6 _status px-1">
+                   <!-- <div class="loader"
+                      *ngIf="calculateCallStarted == true && selectedIds.indexOf(item.msId) > -1">
+                   </div> -->
+                   <!-- <div class="loader" *ngIf="sendingParcel && validateParcelId(item.msId)">
+                   </div> -->
+  
+                   <div class="row" [class.disable_button]="apiRequestParams[i].loader">
+                      <div class="col-3 mt-1 px-0" >
+                         <app-edit-excel-courier-action (calculateRowAllEmmitter)="calculateRowAllEmmitter($event)"
+                            (sendRowParcelEmmitter)="sendRowParcelEmmitter($event,item)"
+                            (setUpPickupEmmitter)="setUpPickupEmmitter($event,item)"
+                            [apiRequestParams]="apiRequestParams" [i]="i" [item]="item" (openInvoiceEmmiter)="showInvoiceFunc($event)"></app-edit-excel-courier-action>
+                            <p *ngIf="apiRequestParams[i].generateLabelError"><b>There are missing values please click <a class="link"
+                               (click)="isExcelRowEdit[i]=true;apiRequestParams[i].runFormValidation=true"
+                               href="javascript:void(0)">here</a> to edit</b> </p> 
+                      </div>
+                      <div class="offset-1 col-7">
+                         <app-edit-excel-courier [_item]="item" [i]="i" [selectedCurrency]="selectedCurrency"
+                            (chooseServiceEmmiter)="chooseServiceFromChildComponent($event)"
+                            (sendRowParcelEmmitter)="sendRowParcelEmmitter($event,item)"
+                            (setUpPickupEmmitter)="setUpPickupEmmitter($event,item)"
+                            (calculateRowEmmitter)="calculateRowEmmitter($event,i)"
+                            [apiRequestParams]="apiRequestParams"></app-edit-excel-courier>
+                           
+                      </div>
+ 
+                      <div class="col-1 p-0">
+                         <div class="option mx-2 my-2 d-flex flex-column h-100 pb-2">
+                            <div class="3_dot d-inline-block" ngbDropdown #myDrop="ngbDropdown" container="body">
+                               <img ngbDropdownToggle src="{{assetUrl}}/images/icons/icons8-connection_status_off.svg">
+                               <div ngbDropdownMenu aria-labelledby="dropdownBasic1" class="three_dot_option">
+                                  <button ngbDropdownItem>
+                                     <a href="{{ item.labelURL }}" target="_blank"
+                                        *ngIf="item.labelURL && item.labelURL!=''" class="edit-item">
+                                        {{'common.ord.Air Waybill' |translate}}</a>
+                                     <a *ngIf="!item.labelURL || item.labelURL==''" (click)="checkAirWayBill(item)"
+                                        target="_blank" class="edit-item">
+                                        {{'common.ord.Air Waybill' |translate}}</a>
+                                  </button>
+                                  <button ngbDropdownItem (click)="showInvoiceFunc(item.pickupId)">
+                                     <a href="javascript:void(0)"
+                                        class="edit-item">{{'common.ord.invoicebtn'|translate}}</a>
+                                  </button>
+                                  <button *ngIf="item.statusId==8" ngbDropdownItem (click)="updatePickupTime(item)">
+                                     <a href="javascript:void(0)" 
+                                        class="edit-item">{{'common.ord.Update Pickup Time'
+                                        |translate}}
+                                  </a></button>
+                                  <!-- <button ngbDropdownItem (click)="printReceiptFunc(item)">{{'common.ord.receiptbtn'
+                                  |translate}}</button> -->
+                                  <button class="pop_cancel-btn" *ngIf="item.statusId==8" mwlConfirmationPopover [popoverTitle]="popoverTitle"
+                                     [popoverMessage]="popoverMessage" placement="left" (confirm)="confirmClicked=
+                                  true;myDrop.close();showCancelOrderPopup(
+                                  item,i,$event )" (cancel)="cancelClicked= true;">
+                                     {{'common.ord.cancelbtn' |translate}}
+                                  </button>
+                                  <!-- <button ngbDropdownItem (click)="sendAgain( item.pickupId )">{{'common.ord.sendagainbtn' |translate}}</button> -->
+                                  <!-- <button ngbDropdownItem (click)="sendCourier(item.choosenService, item.shippingAuthorization )">{{'common.ord.Tracking' |translate}}</button> -->
+                               </div>
+                            </div>
+                            <ng-container
+                               *ngIf="(!calculateCallStarted || selectedIds.indexOf(item.msId) === -1) && !sendingParcel">
+                               <a *ngIf="sendExcelData.length>0"  
+                                  (click)="isExcelRowEdit[i]=true" class="my-auto"><i
+                                     class="fa fa-edit small_icon"></i></a>
+                               <button class="pop_cancel-btn mt-auto" [class.no-pointer]="item.statusId==8"
+                                  mwlConfirmationPopover [popoverTitle]="popoverTitle" [popoverMessage]="popoverMessage"
+                                  placement="left" (confirm)="confirmClicked=
+                               true;showCancelPopup(item.msId,$event )" (cancel)="cancelClicked= true;">
+                                  <img src="{{assetUrl}}/images/svg/trashCanBlue.svg" class="trashIcon">
+                               </button>
+                            </ng-container>
+                         </div>
+                      </div>
+                   </div>
+                </div>
+             </div>
+             <div class="row">
+                <div class="col-md-12 px-4 my-2 justify-content-center" *ngIf="item.pickupError && item.pickupError!=''">
+                   <p  class="pickup_error  f-14 mb"><b>{{item.pickupError}}</b>
+                      <br>
+                 <b> Please <a href="javascript:void(0)" (click)="openPrepaid()">Click Here</a> For Deposit </b></p>
+                   <app-ship-errors *ngIf="item.error != null && item.error != ''" [message]="item?.error"
+                      [showlessmore]="true"></app-ship-errors>
+                </div>
+             </div>
+          </div>
+          <div [class.disable_button]="apiRequestParams[i].loader">
+             <app-edit-exceldata-row [item]="item" [manufacturedCountries]="manufacturedCountries"
+                [excelGroupId]="excelGroupId" (excelRowUpdated)="reloadExcel(i,item.msId)"
+                (hideExcelEdit)="hideExcelEdit(i)" [index]="i" [selectedCurrency]="selectedCurrency"
+                (chooseServiceEmmiter)="chooseServiceFromChildComponent($event)"
+                (calculateRowAllEmmitter)="calculateRowAllEmmitter($event)"
+                (calculateRowEmmitter)="calculateRowEmmitter($event,i)"
+                (sendRowParcelEmmitter)="sendRowParcelEmmitter($event,item)"
+                (setUpPickupEmmitter)="setUpPickupEmmitter($event,item)" [apiRequestParams]="apiRequestParams"
+                *ngIf="isExcelRowEdit[i]" [weights]="weights" [runFormValidation]="apiRequestParams[i].runFormValidation">
+             </app-edit-exceldata-row>
+          </div>
+       </div>
+       <div class="row d-flex justify-content-between " *ngIf="sendExcelData.length>0">
+          <div class="col-md-6">
+              
+          </div>
+          <div class="col-md-6 ">
+             <div class="d-flex justify-content-end"><span><strong>Total Amount:{{selectedCurrency.symbol}}{{allTotal.toFixed(2)}}</strong></span>  <span class="mx-4"><strong>Total Amount(selected): {{selectedCurrency.symbol}}{{rowtotal.toFixed(2)}}</strong></span>  <span class="mx-4"><strong>Total Used Amount: {{selectedCurrency.symbol}}{{usedAmount.toFixed(2)}}</strong></span></div> 
+             
+          </div>
+       </div>
+    </div>
+ </div>
+  
+ 

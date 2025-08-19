@@ -1,0 +1,248 @@
+<div class="t-box edit-excel-courier  rounded mt-md-0 mt-3 h-100" *ngIf="(item.rates)">
+  <div class="d-flex justify-content-between">
+    <a href="javascript:void(0)" (click)="calculateRowAllEmit(i, true)">{{'common.store.Refresh services' | translate}}</a>
+    <span (click)="toggleService()" class="cursor_pointer">
+      <i class="fa fa-caret-down" *ngIf="!isServiceOpen" aria-hidden="true"></i>
+      <i class="fa fa-caret-up" *ngIf="isServiceOpen" aria-hidden="true"></i>
+    </span>
+  </div>
+  <ng-container *ngIf="isServiceOpen">
+  <ng-container *ngFor="let rate of item.rates?.data; index as j">
+    <ng-container *ngIf="item.courierId!=null && item.courierId==rate.courierId">
+      <ng-container *ngIf="rate.courierId==item.courierId">
+        <div class="row my-1" *ngIf="rate.errMsg != null">
+          <div class="col-md-1 col-1 pl-md-1 pl-2 pr-1"></div>
+          <div class="col-md-1 col-1 px-0 text-center">
+            <img class="courier_img" loading="lazy" src="{{assetUrl}}/images/couriers_logo/{{
+                getCourierInfoById(rate.courierId)
+              }}" />
+          </div>
+          <div class="col-md-9">
+            <app-ship-errors [message]="rate?.errMsg"></app-ship-errors>
+          </div>
+        </div>
+
+        <div class="my-1 pb-2 px-2 pt-1 courier_border font-bold" *ngIf="rate.errMsg==null">
+
+          <div class="d-flex justify-content-between">
+            <div class="d-flex align-items-start">
+              <div class="form-check">
+                <input class="form-check-input nnn" type="radio" id="exampleRadios1"
+                  *ngIf="item.isSelected!=1 || rate.courierId != item.clientJson.ShipDetails.courierId"
+                  name="flexRadioDefault_{{ i }}" [checked]="rate.courierId == item.choosenService"
+                  (change)="chooseServiceRates(rate, i, item, $event)">
+                <div *ngIf="item.isSelected==1">
+                  <input class="form-check-input hhh" type="radio" name="flexRadioDefault_{{ i }}"
+                    [checked]="(rate.courierId == item.clientJson.ShipDetails.courierId && !item.courierId) || rate.courierId == item.courierId"
+                    (change)="chooseServiceRates(rate, i, item, $event)" id="flexRadioDefault1"
+                    *ngIf="rate.courierId == item.clientJson.ShipDetails.courierId" />
+                </div>
+              </div>
+              <div class="brand-name">
+                <img class="courier_img" src="{{assetUrl}}/images/couriers_logo/{{getCourierInfoById(rate.courierId)}}">
+                
+
+              </div>
+              
+            </div>
+            <label class="f-12 mb-0">{{rate.courierName}} &nbsp;({{rate.deliveryTime}})</label>
+            <div>
+              <span class="mr-1 font-s m-auto" *ngIf="selectedCurrency?.code.toLowerCase().search('eur') === 0">
+                <ng-container *ngIf="rate?.totalPriceWithoutCoupon_EUR && (parentCoupon && parentCoupon!='')">
+                  <span class="text-danger">{{ rate?.totalPriceWithoutCoupon_EUR}}</span>/
+                </ng-container>
+                {{ rate?.totalPrice_EUR}}{{ selectedCurrency?.symbol }}</span>
+              <span class="mr-1 font-s m-auto" *ngIf="selectedCurrency?.code.toLowerCase().search('nis') === 0">
+                <ng-container *ngIf="rate?.totalPriceWithoutCoupon_NIS && (parentCoupon && parentCoupon!='')">
+                  <span class="text-danger">{{ rate?.totalPriceWithoutCoupon_NIS}}</span>/
+                </ng-container>{{
+                rate?.totalPrice_NIS}}{{ selectedCurrency?.symbol }}</span>
+              <span class="mr-1 font-s m-auto" *ngIf="selectedCurrency?.code.toLowerCase().search('usd') === 0">
+                <ng-container *ngIf="rate?.totalPriceWithoutCoupon_USD && (parentCoupon && parentCoupon!='')">
+                  <span class="text-danger">{{ rate?.totalPriceWithoutCoupon_USD}}</span>/
+                </ng-container>{{
+                rate?.totalPrice_USD
+                }}{{ selectedCurrency?.symbol }}</span>
+            </div>
+
+          </div>
+          <div class="w-100">
+            <div class="d-flex mt-1 justify-content-center white_pre" *ngIf="item.pickupAuthorization=='PickupNotSettled' && item.statusId==8;else other_content">
+              <span class="text-success">Pickup Not Setteled </span>
+            </div>
+            <ng-template #other_content>
+              <div class="d-flex white_pre" >
+                <div class="col-xl-6 px-0">
+                  <div class="d-flex">
+                    <span class="widft"></span>
+                    <p class="mb-0">
+                      <span class="d_block font-s white_pre">{{ rate.pickupDate }}</span>
+                    </p>
+                  </div>
+                </div>
+                <div class="col-xl-6 px-0">
+                  <div>
+                    <select class="form-control form-control-sm c-time nn" [disabled]="item.statusId==8"
+                      name="couriertime" [(ngModel)]="choosenTime[j]" (ngModelChange)="onSelectedChange($event,j)">
+                      <option *ngFor="let time of rate.listTime" value="{{ time.startTime }} - {{ time.endTime }}"
+                        [selected]="choosenTime[j]==time.startTime+' - '+time.endTime">{{ time.startTime }} - {{
+                        time.endTime
+                        }}</option>
+                    </select>
+                  </div>
+                </div>
+
+              </div>
+            </ng-template>
+          </div>
+        </div>
+        <!--/row-->
+        <div class="action-icons" [hidden]="true" *ngIf="rate.errMsg == null && item.status!='Pickup Successfully'">
+          <div class="mx-3" ngbTooltip="Generate Label" tooltipClass="my-custom-class"
+            (click)="sendRowParcel(rate.courierId, i)">
+            <img src="assets/images/icons/label.png" />
+          </div>
+          <div class="mx-3" ngbTooltip="Pick Up" tooltipClass="my-custom-class"
+            (click)="setUpPickup(rate.courierId, i)">
+            <img src="assets/images/icons/pick-up-truck.png" />
+          </div>
+        </div>
+      </ng-container>
+    </ng-container> 
+    <ng-container *ngIf="item.courierId==null">
+      <div class="row my-1" *ngIf="rate.errMsg != null">
+        <div class="col-md-1 col-1 pl-md-1 pl-2 pr-1"></div>
+        <div class="col-md-1 col-1 px-0 text-center">
+          <img class="courier_img" loading="lazy" src="{{assetUrl}}/images/couriers_logo/{{
+              getCourierInfoById(rate.courierId)
+            }}" />
+        </div>
+        <div class="col-md-9">
+          <app-ship-errors [message]="rate?.errMsg"></app-ship-errors>
+        </div>
+      </div>
+      <div class="my-1 p-1 courier_border font-bold" *ngIf="rate.errMsg==null">
+        <!-- <app-excel-service [item]="item" [rate]="rate" [i]="i" [selectedCurrency]="selectedCurrency" [choosenTime]="choosenTime" [j]="j" (chooseServiceEmmiter)="chooseServiceRow($event)"></app-excel-service>
+         -->
+        <div class="d-flex justify-content-between">
+          <div class="d-flex align-items-start">
+            <div class="form-check"> 
+              <input class="form-check-input h" type="radio" id="exampleRadios1"
+                *ngIf="item.isSelected!=1 || rate.courierId != item.clientJson.ShipDetails.courierId"
+                name="flexRadioDefault_{{ i }}" [checked]="rate.courierId == item.choosenService"
+                (change)="chooseServiceRates(rate, i, item, $event)">
+              <div *ngIf="item.isSelected==1">
+                <input class="form-check-input" type="radio" name="flexRadioDefault_{{ i }}"
+                  [checked]="(rate.courierId == item.clientJson.ShipDetails.courierId && !item.courierId) || rate.courierId == item.courierId"
+                  (change)="chooseServiceRates(rate, i, item, $event)" id="flexRadioDefault1"
+                  *ngIf="rate.courierId == item.clientJson.ShipDetails.courierId" />
+              </div>
+            </div>
+            <div class="brand-name">
+              <img class="courier_img" src="{{assetUrl}}/images/couriers_logo/{{getCourierInfoById(rate.courierId)}}">
+              
+            </div>
+            
+          </div>
+          <label class="f-12 mb-0">{{rate.courierName}}  &nbsp;({{rate.deliveryTime}})</label>
+          <div class=" ">
+            <span class="px-2 font-s m-auto" *ngIf="selectedCurrency?.code.toLowerCase().search('eur') === 0">
+              <ng-container *ngIf="rate?.totalPriceWithoutCoupon_EUR">
+                <span class="text-danger">{{ rate?.totalPriceWithoutCoupon_EUR}}</span>/
+              </ng-container>
+              {{rate?.totalPrice_EUR}}{{ selectedCurrency?.symbol }}</span>
+            <span class="px-2 font-s m-auto" *ngIf="selectedCurrency?.code.toLowerCase().search('nis') === 0">
+              <ng-container *ngIf="rate?.totalPriceWithoutCoupon_NIS">
+                <span class="text-danger">{{ rate?.totalPriceWithoutCoupon_NIS}}</span>/
+              </ng-container>{{
+              rate?.totalPrice_NIS}}{{ selectedCurrency?.symbol }}</span>
+            <span class="px-2 font-s m-auto" *ngIf="selectedCurrency?.code.toLowerCase().search('usd') === 0">
+              <ng-container *ngIf="rate?.totalPriceWithoutCoupon_USD">
+                <span class="text-danger">{{ rate?.totalPriceWithoutCoupon_USD}}</span>/
+              </ng-container>{{
+              rate?.totalPrice_USD
+              }}{{ selectedCurrency?.symbol }}</span>
+          </div>
+        </div>
+        <div class="w-100">
+
+
+
+          <div class="d-flex mt-1 align-items-center justify-content-between">
+
+           <div class="col-xl-6 px-0">
+              <div class="d-block text-start">
+                <div class="d-flex">
+                  <span class="widft"></span>
+                  <p class="mb-0">
+                    <span class="d_block font-s white_pre">{{ rate.pickupDate }}</span>
+                  </p>
+                </div>
+              
+              </div>
+            </div>
+            <div class="col-xl-6 px-0">
+              <div class="">
+                <select class="form-control form-control-sm c-time" [disabled]="item.statusId==8"
+                  [(ngModel)]="choosenTime[j]" (ngModelChange)="onSelectedChange($event,j)">
+                  <option *ngFor="let time of rate.listTime"
+                    [selected]="choosenTime[j]==time.startTime+' - '+time.endTime">{{
+                    time.startTime }} - {{ time.endTime }}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!--/row-->
+      <div class="action-icons" [hidden]="true" *ngIf="rate.errMsg == null && item.status!='Pickup Successfully'">
+        <div class="mx-3" ngbTooltip="Generate Label" tooltipClass="my-custom-class"
+          (click)="sendRowParcel(rate.courierId, i)">
+          <img src="assets/images/icons/label.png" />
+        </div>
+        <div class="mx-3" ngbTooltip="Pick Up" tooltipClass="my-custom-class" (click)="setUpPickup(rate.courierId, i)">
+          <img src="assets/images/icons/pick-up-truck.png" />
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+  </ng-container>
+  <div class="row justify-content-end">
+    <div class="col-xl-12 col-lg-10 col-md-12" *ngIf="source=='excel'">
+      <app-coupon *ngIf="item.statusId != 8 && couponObj?.showCoupon" [shippingDetails]="item.clientJson.ShipDetails"
+        [updateval]="updateval" [shippingInfoBox]="item.clientJson" [globalCoupon]="parentCoupon"
+        [couponObj]="couponObj" [showChargeService]="showChargeService"
+        (callActionOnCouponRequest)="calculateRowAllEmit(i)">
+      </app-coupon>
+    </div>
+
+  </div>
+
+  <!-- <div class="row mt-2" *ngIf="item.clientJson.ShipDetails.systemType==3">
+    <p class="f-14 mb-0">Order Updated: <a *ngIf="item.orderChanged==1" class="text-color" (click)="sendOrder(item,i)">Yes: Reset</a>
+      <a *ngIf="item.orderChanged!=1">No</a></p>
+  </div> -->
+</div>
+
+<div class="t-box edit-excel-courier rounded mt-md-0 mt-3 h-100" *ngIf="(!item.rates)">
+  <div class="d-flex justify-content-between">
+    <a href="javascript:void(0)" (click)="calculateRowAllEmit(i, true)">{{'common.store.Refresh services' | translate}}</a>
+     
+  </div>
+  <div class="my-1 p-1 courier_border font-bold" *ngIf="item.courierId">
+    <div class="d-flex">
+      <div class="form-check">
+        <input type="radio" [checked]="true" id="exampleRadios1-{{item.msId}}"
+          class="form-check-input h" name="flexRadioDefault_{{item.msId}}"> 
+        </div>
+      <div class="d-flex">
+        <div class="brand-name">
+          <img class="courier_img" src="{{assetUrl}}/images/couriers_logo/{{getCourierInfoById(item.courierId)}}">
+          
+        </div>
+        <label class="font-s"> {{getCourierNameById(item.courierId)}}</label>
+      </div>
+    </div>
+  </div>
+</div>
+<!--/t-box-->

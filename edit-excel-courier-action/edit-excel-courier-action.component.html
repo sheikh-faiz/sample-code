@@ -1,0 +1,109 @@
+<div class="d-flex">
+  <!-- <h5 class="border-bottom my-2 status_value bold" *ngIf="item.statusId!=8" [class.mb-0]="item.pickupId">
+    <span class="status_value" *ngIf="item.statusId!=8" [ngClass]="statusColor[item.statusId]">{{ item.status }}</span>
+  </h5> -->
+</div>
+<div class="d-flex" [class.no-pointer]="item.statusId==8">
+
+  <ng-container *ngIf="apiRequestParams[i]">
+    <button class="inputLabel curser-pointer date-image" (click)="dp.toggle()">
+      <img src="{{assetUrl}}/images/icons/calendar-ico.png" />
+    </button>
+    <input class="form-control date-input mb-2" placeholder="yyyy-mm-dd" name="dp"
+      [(ngModel)]="apiRequestParams[i].datepicker" ngbDatepicker #dp="ngbDatepicker"
+      (ngModelChange)="changeDate($event)" (click)="dp.toggle();dateChanged()" />
+    <div class="refersh_icon mx-1 d-none" *ngIf="item.statusId != '1'" (click)="calculateRow(i)">
+
+      <i class="fa fa-refresh" aria-hidden="true" *ngIf="!apiRequestParams[i].loader"></i>
+      <div class="spinner-border text-light" *ngIf="apiRequestParams[i].loader" role="status">
+        <span class="sr-only">Loading...</span>
+      </div>
+    </div>
+  </ng-container>
+
+
+</div>
+<!-- {{storeName}} -->
+<!-- ==={{item}} -->
+<div class="d-flex flex-column">
+  <div class="my-0">
+
+    <!-- <p class="status_value my-2 "><span *ngIf=" item.statusId==8 || item.statusId==5 ">Pickup Id: {{ item.pickupId }}</span></p> -->
+    <p class="border-bottom status_text my-1" *ngIf="item.statusId==8">
+      <span class="theme_text_color pickup-success" *ngIf="item.clientJson.ShipDetails.systemType==2"><b>{{ item.status
+          }}</b></span>
+      <span class="theme_text_color pickup-success"
+        *ngIf="item.clientJson.ShipDetails.systemType==3"><b>{{'common.store.Order Completed' | translate}}</b></span>
+    </p>
+
+    <span class="my-1" [class.fw-700]="item.statusId == 8">
+      <button class="m primary-btn w-100"
+        *ngIf="(item.statusId == 9 || item.statusId == 3 || item.statusId == 4 ) &&  !isQuickOrder"
+        (click)="sendRowParcel(item, i)">
+        <span *ngIf="apiRequestParams[i].loader" class="spinner-border spinner-border-sm" role="status"
+          aria-hidden="true"></span>
+        {{'common.edit_excel.Next'|translate}}
+      </button>
+      <ng-container *ngIf="(item.statusId == 5 || item.statusId == 7) && !checkRateError()">
+        <div class="form-group form-check">
+          <input type="radio" name="pickoption_{{item.pickupId}}" class="form-check-input" id="no_need_pickup"
+            (change)="pickUpType='4'" [checked]="pickUpType=='4'">
+          <label class="form-check-label f-14" for="no_need_pickup">No need to pick up</label>
+        </div>
+        <div class="form-group form-check">
+          <input type="radio" name="pickoption_{{item.pickupId}}" class="form-check-input" id="need_pickup"
+            (change)="pickUpType=''" [checked]="pickUpType==''">
+          <label class="form-check-label f-14 white_pre" for="need_pickup">Schedule pickup for: {{dateChanged()}}
+            {{apiRequestParams[i]?.pickupTime}}</label>
+        </div>
+        <button class="primary-btn w-100" (click)="setUpPickup(item, i)">
+          Pick up
+        </button>
+      </ng-container>
+
+    </span>
+  </div>
+  <p class="mb-0 mt-2 f-18 white_pre text-black " *ngIf="item.CommercialInvoiceTransmissionTypeId && item.statusId==8">
+    {{'common.store.Invoice' | translate}}:
+    <a class="link" *ngIf="item.CommercialInvoiceTransmissionTypeId==1"
+      (click)="openInvoice('transmit')">{{'common.store.Need To Send' | translate}}</a>
+    <a class="link" *ngIf="item.CommercialInvoiceTransmissionTypeId==2" (click)="openInvoice()">{{'common.store.No Need
+      To Send' | translate}}</a>
+    <a class="link" *ngIf="item.CommercialInvoiceTransmissionTypeId==3" (click)="openInvoice()">{{'common.store.Sent' |
+      translate}}</a>
+    <a class="link" *ngIf="item.CommercialInvoiceTransmissionTypeId==4" (click)="openInvoice()">{{'common.store.Failed
+      To Send' | translate}}</a>
+    <a class="link" *ngIf="item.CommercialInvoiceTransmissionTypeId==5" (click)="openInvoice()">{{'home.top.Print' |
+      translate}}</a>
+  </p>
+  <p class="my-0 f-18 white_pre text-black " *ngIf="item.clientJson.ShipDetails && item.statusId==8">
+    {{'common.store.Label' | translate}}:
+    <a class="link" *ngIf="!!item.labelURL" (click)="callLabelApi()">{{'common.store.Download' | translate}}</a>
+    <a class="link" *ngIf="!item.labelURL" (click)="openInvoice('invoice')">{{'common.store.Need to Generate' | translate}}</a>
+
+    <span mwlConfirmationPopover [appendToBody]="true" [popoverClass]="'transmitpopup'" [popoverTitle]="popoverTitle"
+      [popoverMessage]="popoverMessage" [(isOpen)]="isOpen" [confirmText]="conitnueBtnText" [cancelText]="cancelBtnText"
+      (confirm)="confirmClicked = true; continueTransmit()" (cancel)="cancelClicked = true;"></span>
+  </p>
+  <span class="text-black mt-1 white_pre" *ngIf="item.clientJson.ShipDetails.systemType==3 && item.statusId==8"><b>AWB:
+      {{item.shippingAuthorization}}</b></span>
+  <a class="link" (click)="updateTrucking(item)"
+    *ngIf="item.clientJson.ShipDetails.systemType==3 && item.statusId==8 && source=='store'"><b>Update tracking number</b></a>
+  <p class="text-success white_pre" *ngIf="item.clientJson.ShipDetails.isTrackingUpdated && source=='store'"><b>Tracking
+      Number Updated</b></p>
+  <p class="text-success" *ngIf="item.successTrackingMessage && item.successTrackingMessage!=''">{{item.successTrackingMessage}}</p>
+  <p class="text-danger" *ngIf="item.errorTrackingMessage && item.errorTrackingMessage!=''">{{item.errorTrackingMessage}}</p>
+
+  <p class="mb-0" *ngIf="labelError!=''">{{labelError}}</p>
+  <button class="m primary-btn" [class]="getQuoteClass" *ngIf="item.statusId == 1 && !isQuickOrder" [class.no-pointer]="item.statusId==8"
+    (click)="calculateRow(i)">
+    Get Quote
+  </button>
+  <button class="m primary-btn my-1" *ngIf="isQuickOrder && item.statusId!=8 && source!='excel'"
+    [class.no-pointer]="item.statusId==8" (click)="quickOrder(i)">
+    Quick Order
+  </button>
+
+</div>
+<app-invoice [pickupId]="item.pickupId" (closeEmit)="refereshRow()" [callDirectFn]="showInvoiceTransmitApi"
+  [courierId]="courierId" [callDirectInvoceFn]="showInvoiceApi" *ngIf="showInvoice"></app-invoice>

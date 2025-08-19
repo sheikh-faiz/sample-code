@@ -1,0 +1,56 @@
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA,NO_ERRORS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ShipmentToolsComponent } from './shipment-tools.component';
+import { UserFilesHistoryModule } from '../user-files-history/user-files-history.module';
+import { EditExceldataRowModule } from '../edit-exceldata-row/edit-exceldata-row.module';
+import { UpdateExcelDataModule } from '../update-excel-data/update-excel-data.module';
+import { ReceiptModule } from '../../../shared/receipt/receipt.module';
+import { InvoiceModule } from '../../../shared/invoice/invoice.module';
+import { NgbDatepickerModule, NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgxDatatableModule } from '@swimlane/ngx-datatable'; 
+import { TranslateModule } from '@ngx-translate/core';
+import { FormsModule } from '@angular/forms';  
+import { EditExcelCourierModule } from '../edit-excel-courier/edit-excel-courier.module';
+import { EditExcelCourierActionModule } from '../edit-excel-courier-action/edit-excel-courier-action.module'; 
+import { ConfirmationPopoverModule } from 'angular-confirmation-popover'; 
+import { DragDropModule } from 'src/app/shared/directives/dragdrop.module'; 
+import { ExcelRowModule } from '../excel-row/excel-row.module';
+import { ShipErrorsModule } from '../ship-errors/ship-errors.module';
+import { CommonPopupModule } from 'src/app/components/common-popup/common-popup.module';
+import { PickupCollectionTimeModule } from 'src/app/components/pickup-collection-time/pickup-collection-time.module';
+import { ShipingToolExcelModule } from '../shiping-tool-excel/shiping-tool-excel.module';
+import { MyTranslateModule } from 'src/app/common/translate/translate.module';
+import { GridModule } from 'src/app/components/grid/grid.module';
+@NgModule({
+  declarations: [ShipmentToolsComponent, ],
+  imports: [
+    CommonModule,
+    UserFilesHistoryModule,
+    EditExceldataRowModule,
+    UpdateExcelDataModule,
+    EditExcelCourierModule,
+    EditExcelCourierActionModule,
+    ReceiptModule,
+    InvoiceModule,
+    NgxDatatableModule,
+    NgbDatepickerModule,
+    NgbModule, 
+    FormsModule,
+    TranslateModule, 
+    CommonPopupModule,
+    PickupCollectionTimeModule,
+    ConfirmationPopoverModule.forRoot({
+      confirmButtonType: 'danger', // set defaults here
+    }),
+    ShipErrorsModule,
+    ShipingToolExcelModule,
+    DragDropModule,
+    ExcelRowModule,
+    MyTranslateModule.forChild(['common']),
+    GridModule
+
+  ],
+  exports: [ShipmentToolsComponent],
+  schemas:[CUSTOM_ELEMENTS_SCHEMA,NO_ERRORS_SCHEMA],
+})
+export class ShipmentToolsModule { }

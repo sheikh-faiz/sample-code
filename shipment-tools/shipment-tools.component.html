@@ -1,0 +1,608 @@
+<div class="wrapper w-100 pt-0">
+   <!-- <div class="title">Shipment Tools</div> -->
+   <div class="selector-wrapper mb-1 d-none" *ngIf="!openInfoSection">
+      <div class="btns" [hidden]="true">
+         <p class="btn mb-0" (click)="activeSendingType = 'file'" [class.active]="activeSendingType === 'file'">
+            {{'common.shiptool.Sending by file'|translate}}
+         </p>
+         <p class="btn mb-0" (click)="activeSendingType = 'contact'" [class.active]="activeSendingType === 'contact'">
+            {{'common.shiptool.Sending to contact(s)'|translate}}</p>
+      </div>
+      <div class="content">
+         <span class="d-flex justify-content-end cursor_pointer" (click)="openInfoSection=!openInfoSection"><i
+               class="fa f-20 fa-times-circle" aria-hidden="true"></i></span>
+         <p>
+            {{'common.shiptool.shiptooltext1'|translate}}
+         </p>
+      </div>
+   </div>
+   <div class="row" *ngIf="sendExcelData.length>0 && !openInfoSection">
+      <div class="col-md-12 justify-content-center d-none">
+         <p class="pickup_error f-14 mb"><b>Note: In order to avoid multiple deposits with the credit company,It is best
+               to make one deposit that will suffice for all orders,If at the end there is money left, the credit card
+               will be credited with the balance Please <a href="javascript:void(0)" (click)="openPrepaid()">Click
+                  Here</a> For Deposit </b>
+
+         </p>
+         <button *ngIf="callBulkTransmission" (click)="callBulkTransmission=false"
+            class="py-2 btn stop_invoice">{{'common.shiptool.Stop Bulk Invoice'|translate}} </button>
+      </div>
+   </div>
+
+   <div class="row">
+      <app-address-search></app-address-search>
+   </div>
+   <duv class="row my-1 justify-content-end mx-0 col-md-12">
+      <label class="cursor_pointer theme_text_color mb-0 f-20" for="" (click)="hideFilter = !hideFilter"><i
+            [ngClass]="{'fa-caret-square-o-up':!hideFilter,'fa-caret-square-o-down':hideFilter}"
+            class="fa fa-caret-square-o-up" aria-hidden="true"></i></label>
+   </duv>
+   <div *ngIf="hideFilter" class="row file-upload-wrapper px-lg-0 px-3">
+      <div class="col-md-3 column-1">
+
+
+         <div class="uf-import-section mb-4" *ngIf="hideShow.show">
+            <div class="subtitle-wrapper mb-3">
+               <p class="subtitle mb-0 text-center">{{'common.shiptool.IMPORT NEW SPREADSHEET'|translate}}</p>
+            </div>
+            <div class="uploaded-excel" *ngIf="excelFileName; else uploadWrapper">
+               <p>{{excelFileName}}</p>
+               <button (click)="sendMyParcel()" *ngIf="!doesExcelFileLoaded"
+                  class="mx-2 btn btn-primary">{{'common.shiptool.Load'|translate}}</button>
+
+               <button (click)="resetXlxUploadedFiles()">{{'common.shiptool.Remove'|translate}}</button>
+            </div>
+
+            <ng-template #uploadWrapper>
+               <div class="input-wrapper" (click)="uploadFilesEvent()">
+                  <!-- <h5>IMPORT NEW SPREADSHEET</h5> -->
+                  <!--DragOver area -->
+                  <div *ngIf="!excelFileName" class="col-12 rmpm dropzone" appDrag (files)="filesDropped($event)">
+                     {{'home.summ.Drop your file here!'|translate}}
+                  </div>
+                  <!--DragOver End-->
+                  <input type="file" hidden #filesUpload accept=".xlsx, .xls, .csv" (change)="uploadXlx($event)">
+                  <div class="input text-center py-2">
+                     <p class="mb-3"><img src="assets/images/img/AddFile.svg" class="mb-3" alt=""> </p>
+                     <p>{{'common.shiptool.Choose files from computer'|translate}}</p>
+                  </div>
+                  <div class="label d-none">
+                     <img src="{{assetUrl}}/images/icons/import-ico.png">
+                  </div>
+               </div>
+            </ng-template>
+            <button class="upload-btn btn btn-lg mt-3 py-3">{{'common.shiptool.Upload Your Files'|translate}}</button>
+            <!-- <p class="text">Countries must be in <a href="javascript:void(0)" (click)="showSearchAddress()">ISO 3166-1</a></p> -->
+            <a class="text-link mt-4 white_pre d-none" href="https://files.shippingtogo.com/MultiParcels.xlsx"
+               download>{{'common.shiptool.Download sample contacts table in Excel format'|translate}}</a>
+         </div>
+
+         <div class="content-list d-none">
+            <h4>{{'common.shiptool.How to use the Batch Import'|translate}}</h4>
+            <ul class="batch-list">
+               <li><img src="assets/images/img/FullStop.svg" class="f-stop" alt=""> {{'common.shiptool.Download the
+                  excel template here'|translate}}</li>
+               <li><img src="assets/images/img/FullStop.svg" class="f-stop" alt=""> {{'common.shiptool.Input all the
+                  necessary data into the template'|translate}}</li>
+               <li><img src="assets/images/img/FullStop.svg" class="f-stop" alt=""> {{'common.shiptool.Upload the
+                  file'|translate}}</li>
+               <li><img src="assets/images/img/FullStop.svg" class="f-stop" alt=""> {{'common.shiptool.Import and pay
+                  your batch immediately, or'|translate}}</li>
+               <li><img src="assets/images/img/FullStop.svg" class="f-stop" alt=""> {{'common.shiptool.Import your batch
+                  and pay orders later individually'|translate}}</li>
+               <li><img src="assets/images/img/FullStop.svg" class="f-stop" alt=""> {{'common.shiptool.The orders can be
+                  paid only in EUR'|translate}}</li>
+               <li><img src="assets/images/img/FullStop.svg" class="f-stop" alt=""> {{'common.shiptool.The customer is
+                  fully responsible for the data entered into the file'|translate}}</li>
+            </ul>
+         </div>
+      </div>
+      <div class="col-md-9">
+
+         <div class="row justify-content-end align-items-end mb-3">
+            <div class="col-md-3 col-12">
+               <div class="input-group-1">
+                  <img src="assets/images/img/Search.svg" class="input-icon" alt="">
+                  <input type="text" class="form-control form-control-lg text-center"
+                     placeholder="Search for something">
+               </div>
+            </div>
+            <div class="col-md-3 col-12">
+               <div class="input-group-1">
+                  <img src="assets/images/img/Calendar.svg" (click)="d.toggle()" class="input-icon" alt="">
+                  <label for="">{{'common.receipt.Start Date'|translate}}</label>
+                  <input type="text" class="form-control form-control-lg text-center" name="dp" [(ngModel)]="model"
+                     ngbDatepicker #d="ngbDatepicker" placeholder="2023-02-07">
+               </div>
+            </div>
+            <div class="col-md-3 col-12">
+               <div class="input-group-1">
+                  <img src="assets/images/img/Calendar.svg" (click)="d2.toggle()" class="input-icon" alt="">
+                  <label for="">{{'common.receipt.End Date'|translate}}</label>
+                  <input [(ngModel)]="model1" ngbDatepicker #d2="ngbDatepicker" type="text"
+                     class="form-control form-control-lg text-center" placeholder="2023-11-10">
+               </div>
+            </div>
+            <div class="col-md-2 col-12 justify-content-center mt-md-0 mt-2">
+               <div class="input-group-1 text-end">
+                  <button class="run-btn">{{'home.ord.Run'|translate}}</button>
+               </div>
+            </div>
+         </div>
+
+         <div class="uf-history-section">
+            <div class="d-flex align-items-center  top_head mb-4">
+               <!-- <span class="document-text">{{'common.shiptool.Document'|translate}}</span> -->
+               <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                  <li class="nav-item" role="presentation">
+                     <button class="ship_tabs px-3" [class.active]="isActiveExcel" id="pills-active-tab"
+                        data-bs-toggle="pill" data-bs-target="#pills-active" type="button" role="tab"
+                        aria-controls="pills-active" (click)="isActiveExcel=true;loadUserExcel()"
+                        aria-selected="true">Active</button>
+                  </li>
+                  <li class="nav-item" role="presentation">
+                     <button class="ship_tabs mx-2 px-3" [class.active]="!isActiveExcel" id="pills-in-active-tab"
+                        data-bs-toggle="pill" data-bs-target="#pills-in-active" type="button" role="tab"
+                        (click)="isActiveExcel=false;loadUserExcel()" aria-controls="pills-in-active"
+                        aria-selected="false">Archive</button>
+                  </li>
+
+               </ul>
+               <a class="theme_text_color underline white_pre" href="https://files.shippingtogo.com/MultiParcels.xlsx"
+                  download>{{'common.shiptool.Download sample contacts table in Excel format'|translate}}</a>
+               <!-- <a href="#" class="see-all-text">{{'common.shiptool.See all'|translate}}</a> -->
+            </div>
+
+
+            <app-user-files-history [hideShow]="hideShow" [loading]="loadingExcel" [historyData]="historyExcelData"
+               (loadFileHistory)="loadHistoryData($event)" (openDefaultInvoice)="openInvoice($event)" (removeData)="removeData($event)">
+            </app-user-files-history>
+         </div>
+      </div>
+   </div>
+
+
+   <!-- history-popup shipment-modal -->
+   <div class="position-relative all-selector mt-2" *ngIf="sendExcelData.length>0">
+      <div class="fixed_section">
+         <div class="row d-flex justify-content-between align-items-center mt-2">
+            <div class="col-md-7 d-flex">
+               <div class="d-flex align-items-center">
+                  <input type="checkbox" class="checkall" (change)="selectAllExcelRow($event)"> <strong
+                     class="mx-2 white_pre">
+                     {{'common.store.Select All'|translate}}</strong>
+               </div>
+               <div class="d-flex coupon mx-2 align-items-center">
+                  <div class="d-flex form-group mb-0 dir_ltr">
+                     <input type="text" name="promoCode" id="staticCoupon" [(ngModel)]="coupon"
+                        class="form-control ng-pristine ng-valid ng-touched" placeholder="Enter Promo Code">
+                     <button type="button" class="btn varify-btn" (click)="varifyToken()">
+                        {{'common.shiptool.Varify'|translate}}</button>
+                  </div>
+               </div>
+               <div class="d-flex flex-column coupon mx-2">
+                  <div class="d-flex form-group mb-2 dir_ltr">
+                     <select class="form-control" [(ngModel)]="invoice_type">
+                        <option value="shipping_invoice">{{'common.shiptool.Use ShippingToGo Invoice'|translate}}
+                        </option>
+                        <option value="use_my_invoice">{{'common.shiptool.Use my invoice'|translate}}</option>
+                     </select>
+                  </div>
+
+               </div>
+               <div class="d-flex form-group mb-0 dir_ltr">
+                  <select class="form-control" [(ngModel)]="hide_completed">
+                     <option value="all">{{'common.shiptool.Show All'|translate}}</option>
+                     <option value="hide">Hide Pickup Approved</option>
+                     <option value="show_pickup_approved">Show Pickup Approved</option>
+                     <option value="show_transmit">Show Need Transmit Commercial Invoice</option>
+                     <option value="hide_transmit">Hide Commercial Invoice Transmitted</option>
+                     <option value="show_generated">Show Need To generate Label</option>
+                     <option value="hide_generated">Show Label Generated</option>
+                  </select>
+               </div>
+            </div>
+            <div class="col-md-5">
+               <div class="d-flex">
+                  <div class="d-flex justify-content-end flex-column"><span><strong>
+                           {{'common.shiptool.Total'|translate}}
+                           {{'common.shiptool.Amount:'|translate}}{{selectedCurrency.symbol}}{{allTotal.toFixed(2)}}</strong></span>
+                     <span class=" mt-1"><strong> {{'common.shiptool.Total Amount(selected):'|translate}}
+                           {{selectedCurrency.symbol}}{{rowtotal.toFixed(2)}}</strong></span>
+
+                  </div>
+                  <div class="d-flex"><span class="mx-4"><strong>{{'common.shiptool.Total Used Amount:'|translate}}
+                           {{selectedCurrency.symbol}}{{usedAmount.toFixed(2)}}</strong></span>
+                  </div>
+                  <!-- <button class="ship_button" (click)="showInvoice=true">Default Commercial Invoice</button> -->
+               </div>
+            </div>
+         </div>
+         <!-- <div class="d-flex justify-content-end mt-0 mx-4">
+            <a href="javascript:void(0)" (click)="bulkTransmit()"><u><b>BulkTransmition</b></u></a>
+
+         </div> -->
+         <p class="text-danger">{{couponError}}</p>
+      </div>
+   </div>
+   <div class="mt-2 loadfile-data" [class.disabled]="globalApiCallLoading" *ngIf="!isEdit && isloadingDone">
+
+      <div class="px-0 mx-0" *ngFor="let item of sendExcelData; index as i;trackBy: trackByFn"
+         [class.borderd]="editedExcelRowId==item.msId">
+         <!-- <ng-container
+            *ngIf="!(hide_completed=='hide' && !!item.labelURL && item.statusId==8 && (item.CommercialInvoiceTransmissionTypeId==3 || item.CommercialInvoiceTransmissionTypeId==5))">  -->
+         <div
+            [hidden]="!((showNeedGenerateLabel(item)) || (showTransmitted(item)) || hide_completed=='all' || (showPickupApproved(item) || hidePickupApproved(item)) || (hideNeedGenerateLabel(item)))">
+            <div class="list w-100 my-2 row_list" *ngIf="!isExcelRowEdit[i]" [class.bg-grey]="i % 2 != 0">
+               <div class="row px-3 pb-1">
+                  <div class="col-md-6 px-0">
+                     <app-excel-row [item]="item" [i]="i+1" [calculateCallStarted]="calculateCallStarted"
+                        [sendingParcel]="sendingParcel" [hide_completed]="hide_completed" [isStore]="false"
+                        (sendSelectedValue)="selectedValue($event)" [source]="'excel'"></app-excel-row>
+                  </div>
+                  <div class="col-6 _status px-1">
+                     <!-- <div class="loader"
+                        *ngIf="calculateCallStarted == true && selectedIds.indexOf(item.msId) > -1">
+                     </div> -->
+                     <!-- <div class="loader" *ngIf="sendingParcel && validateParcelId(item.msId)">
+                     </div> -->
+
+                     <div class="row" [class.disable_button]="apiRequestParams[i].loader">
+                        <div class="col-3 mt-1 px-0">
+                           <app-edit-excel-courier-action (calculateRowAllEmmitter)="calculateRowAllEmmitter($event)"
+                              (refereshRowEmit)="refreshRow($event)"
+                              (sendRowParcelEmmitter)="sendRowParcelEmmitter($event,item)"
+                              (setUpPickupEmmitter)="setUpPickupEmmitter($event,item)"
+                              [apiRequestParams]="apiRequestParams" [i]="i" [invoice_type]="invoice_type" [item]="item"
+                              (openInvoiceEmmiter)="showInvoiceFunc($event)" [showChargeService]="showChargeService"
+                              [source]="'excel'">
+                           </app-edit-excel-courier-action>
+                           <p *ngIf="apiRequestParams[i].generateLabelError"><b>{{'common.shiptool.There are missing
+                                 values please click'|translate}} <a class="link"
+                                    (click)="isExcelRowEdit[i]=true;apiRequestParams[i].runFormValidation=true"
+                                    href="javascript:void(0)">{{'common.shiptool.here'|translate}}</a>
+                                 {{'common.shiptool.to edit'|translate}}</b> </p>
+                        </div>
+                        <div class="offset-1 col-7">
+
+                           <app-edit-excel-courier [_item]="item" [i]="i" [selectedCurrency]="selectedCurrency"
+                              (chooseServiceEmmiter)="chooseServiceFromChildComponent($event)"
+                              [choosenService]="item.choosenService"
+                              (sendRowParcelEmmitter)="sendRowParcelEmmitter($event,item)"
+                              (setUpPickupEmmitter)="setUpPickupEmmitter($event,item)"
+                              (calculateRowEmmitter)="calculateRowEmmitter($event,i)"
+                              (calculateRowAllEmmitter)="calculateRowAllEmmitter($event)"
+                              [apiRequestParams]="apiRequestParams" [globalCoupon]="(globalCoupon)"
+                              [couponObj]="coupunObj" [showChargeService]="showChargeService"
+                              [source]="'excel'"></app-edit-excel-courier>
+
+                        </div>
+                        <div class="col-1 p-0">
+                           <div class="option mx-2 my-2 d-flex flex-column h-100 pb-2">
+                              <span mwlConfirmationPopover [appendToBody]="true" [placement]="confirmPopupPosition"
+                                 [popoverClass]="'transmitpopup'" [popoverTitle]="popoverTitle2"
+                                 [popoverMessage]="popoverMessage1" [(isOpen)]="isOpen[i]"
+                                 [confirmText]="conitnueBtnText" [cancelText]="cancelBtnText"
+                                 (confirm)="confirmClicked1 = true; continueTransmit(item.pickupId)"
+                                 (cancel)="cancelClicked1 = true;"></span>
+                              <div class="3_dot d-inline-block" ngbDropdown #myDrop="ngbDropdown" container="body">
+                                 <img ngbDropdownToggle src="/assets/images/icons/icons8-connection_status_off.svg">
+                                 <div ngbDropdownMenu aria-labelledby="dropdownBasic1" class="three_dot_option">
+                                    <button ngbDropdownItem>
+                                       <a href="javascript:void(0)" *ngIf="item.pickupId" (click)="callLabelApi(item,i)"
+                                          class="edit-item">
+                                          {{'common.ord.Air Waybill' |translate}}</a>
+                                       <a *ngIf="!item.pickupId" class="edit-item pointer_none">
+                                          {{'common.ord.Air Waybill' |translate}}</a>
+                                    </button>
+                                    <button ngbDropdownItem (click)="showInvoiceFunc(item.pickupId)">
+                                       <a href="javascript:void(0)"
+                                          class="edit-item">{{'common.ord.invoicebtn'|translate}}</a>
+                                    </button>
+                                    <button *ngIf="item.statusId==8" ngbDropdownItem (click)="updatePickupTime(item)">
+                                       <a href="javascript:void(0)" class="edit-item">{{'common.ord.Update Pickup Time'
+                                          |translate}}
+                                       </a></button>
+                                    <!-- <button ngbDropdownItem (click)="printReceiptFunc(item)">{{'common.ord.receiptbtn'
+                                    |translate}}</button> -->
+
+                                    <button class="pop_cancel-btn" *ngIf="item.statusId==8" mwlConfirmationPopover
+                                       [popoverTitle]="popoverTitle" [popoverMessage]="popoverMessage" placement="left"
+                                       (confirm)="confirmClicked=
+                                    true;myDrop.close();showCancelOrderPopup(
+                                    item,i,$event )" (cancel)="cancelClicked= true;">
+                                       {{'common.ord.cancelbtn' |translate}}
+                                    </button>
+                                    <!-- <button ngbDropdownItem (click)="sendAgain( item.pickupId )">{{'common.ord.sendagainbtn' |translate}}</button> -->
+                                    <!-- <button ngbDropdownItem (click)="sendCourier(item.choosenService, item.shippingAuthorization )">{{'common.ord.Tracking' |translate}}</button> -->
+                                 </div>
+                              </div>
+                              <ng-container
+                                 *ngIf="(!calculateCallStarted || selectedIds.indexOf(item.msId) === -1) && !sendingParcel">
+                                 <a *ngIf="sendExcelData.length>0" (click)="isExcelRowEdit[i]=true;showPopUp2=true;"
+                                    class="my-auto"><i class="fa fa-edit small_icon"></i></a>
+                                 <button class="pop_cancel-btn mt-auto" [class.no-pointer]="item.statusId==8"
+                                    mwlConfirmationPopover [popoverTitle]="popoverTitle"
+                                    [popoverMessage]="popoverMessage" placement="left" (confirm)="confirmClicked=
+                                 true;showCancelPopup(item.msId,$event )" (cancel)="cancelClicked= true;">
+                                    <img src="/assets/images/svg/trashCanBlue.svg" class="trashIcon">
+                                 </button>
+                              </ng-container>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+               <div class="row">
+                  <div class="col-md-12 px-4 my-2 justify-content-center"
+                     *ngIf="item.pickupError && item.pickupError!=''">
+                     <!-- <p  class="pickup_error  f-14 mb"><b>{{item.pickupError}} Please <a href="javascript:void(0)" (click)="openPrepaid()">Click Here</a> For Deposit </b></p> -->
+                     <app-ship-errors *ngIf="item.error != null && item.error != ''" [message]="item?.error"
+                        [showlessmore]="true"></app-ship-errors>
+                  </div>
+               </div>
+            </div>
+            <app-common-popup [showPopUp]="isExcelRowEdit[i]" [maxWidth]="'1400px'"
+               (hidePopup)="isExcelRowEdit[i]=false;">
+               <div slot="header">
+                  <div class="d-flex justify-content-start" *ngIf="item.clientJson.ShipDetails.systemType!='3'"><strong>
+                        ID: {{item.groupId}}/{{item.msId}}</strong>
+                  </div>
+
+                  <div class="d-flex justify-content-start" *ngIf="item.clientJson.ShipDetails.systemType=='3'"><strong>
+                        ID: {{item.msId}}</strong>
+                  </div>
+               </div>
+               <div class=".body">
+                  <div *ngIf="isExcelRowEdit[i]" [class.disable_button]="apiRequestParams[i].loader">
+                     <app-edit-exceldata-row [item]="item" [manufacturedCountries]="manufacturedCountries"
+                        [excelGroupId]="excelGroupId" (excelRowUpdated)="reloadExcel(i,item.msId)"
+                        (hideExcelEdit)="hideExcelEdit(i)" [index]="i" [selectedCurrency]="selectedCurrency"
+                        (chooseServiceEmmiter)="chooseServiceFromChildComponent($event)"
+                        (calculateRowAllEmmitter)="calculateRowAllEmmitter($event)"
+                        (calculateRowEmmitter)="calculateRowEmmitter($event,i)"
+                        (sendRowParcelEmmitter)="sendRowParcelEmmitter($event,item)"
+                        (refereshRowEmit)="refreshRow($event)" (setUpPickupEmmitter)="setUpPickupEmmitter($event,item)"
+                        [apiRequestParams]="apiRequestParams" [weights]="weights"
+                        [runFormValidation]="apiRequestParams[i].runFormValidation"
+                        [showChargeService]="showChargeService" [invoice_type]="invoice_type"
+                        [globalCoupon]="globalCoupon" [source]="'excel'">
+                     </app-edit-exceldata-row>
+                  </div>
+               </div>
+            </app-common-popup>
+         </div>
+         <!-- </ng-container> -->
+         <!-- <div [class.disable_button]="apiRequestParams[i].loader">
+            <app-edit-exceldata-row [item]="item" [manufacturedCountries]="manufacturedCountries"
+               [excelGroupId]="excelGroupId" (excelRowUpdated)="reloadExcel(i,item.msId)"
+               (hideExcelEdit)="hideExcelEdit(i)" [index]="i" [selectedCurrency]="selectedCurrency"
+               (chooseServiceEmmiter)="chooseServiceFromChildComponent($event)"
+               (calculateRowAllEmmitter)="calculateRowAllEmmitter($event)"
+               (calculateRowEmmitter)="calculateRowEmmitter($event,i)"
+               (sendRowParcelEmmitter)="sendRowParcelEmmitter($event,item)"
+               (setUpPickupEmmitter)="setUpPickupEmmitter($event,item)" [apiRequestParams]="apiRequestParams"
+               *ngIf="isExcelRowEdit[i]" [weights]="weights" [runFormValidation]="apiRequestParams[i].runFormValidation">
+            </app-edit-exceldata-row>
+         </div> -->
+      </div>
+
+      <div class="row d-flex justify-content-between " *ngIf="sendExcelData.length>0">
+         <div class="col-md-6">
+         </div>
+         <div class="col-md-6 ">
+            <div class="d-flex justify-content-end">
+               <span><strong> {{'common.shiptool.Total'|translate}}
+                     {{'common.shiptool.Amount:'|translate}}{{selectedCurrency.symbol}}{{allTotal.toFixed(2)}}</strong></span><span
+                  class="mx-4"><strong>{{'common.shiptool.Total Amount(selected):'|translate}}
+                     {{selectedCurrency.symbol}}{{rowtotal.toFixed(2)}}</strong></span><span
+                  class="mx-4"><strong>{{'common.shiptool.Total Used Amount:'|translate}}
+                     {{selectedCurrency.symbol}}{{usedAmount.toFixed(2)}}</strong></span>
+            </div>
+         </div>
+      </div>
+
+   </div>
+   <div class="edit-excel">
+      <app-update-excel-data *ngIf="isEdit" [excelData]="sendExcelData"></app-update-excel-data>
+   </div>
+   <div class="row col-md-12">
+      <button class="btn btn-primary float-right my-2" *ngIf="isEdit" (click)="updateExcel()">
+         {{'common.shiptool.Save'|translate}} </button>
+   </div>
+   <!--END-->
+   <!-- <div class="checkbox-wrapper">
+      <input type="checkbox">
+      <p>
+         I declare that my shipment does not contain any dangerous goods or any product forbidden by the carrier or the
+         destination country. See the list of prohibited goods. If you don’t respect those legal rules, your
+         responsibility
+         is engaged in case of incident, and your shipment can be blocked or destroyed by the carrier. No refund can be
+         asked whatsoever.
+      </p>
+   </div> -->
+   <!-- <div class="hazard">
+      <img src="{{assetUrl}}/images/hazard-ico.png">
+   </div> -->
+   <div class="d-flex mt-3" [class.disabled]="globalApiCallLoading">
+      <!-- <div class="send-my-parcel" (click)="sendMyParcel()" *ngIf="sendExcelData.length == 0">
+         <p>Load File</p>
+      </div> -->
+      <div class="send-my-parcel" [attr.disabled]="calculateCallStarted" (click)="calculation()"
+         *ngIf="sendExcelData.length > 0">
+         <p *ngIf="!isRecalculate">{{calculateCallStarted == true ? 'Get Quotes' : 'Get Quotes'}}</p>
+         <p *ngIf="isRecalculate">{{calculateCallStarted == true ? 'Get Quotes' : 'Get Quotes'}}</p>
+         <div class="loader loader-white" *ngIf="calculateCallStarted == true"></div>
+      </div>
+
+      <!-- https://api.shipingtogo.com/api/File/StartAutoShipping/ -->
+      <div *ngIf="sendExcelData.length > 0" class="send-my-parcel mx-2" (click)="bulkgenratelable()">
+         <p>Validate</p>
+         <div class="loader loader-white" *ngIf="genratelableCallStarted == true"></div>
+      </div>
+      <div *ngIf="sendExcelData.length > 0" class="send-my-parcel mx-2" mwlConfirmationPopover [appendToBody]="true"
+         [placement]="'top'" [popoverClass]="'transmitpopup'" [popoverTitle]="'You have chosen to skip at this stage setting collection times. 
+          Are you sure you want to continue?'" [popoverMessage]="popoverMessage1" [(isOpen)]="openPickupConfirmPopup"
+         [confirmText]="'Continue'" [cancelText]="'Cancel'" (confirm)="openPickupConfirmPopup = true; bulkSkipPickup()"
+         (cancel)="openPickupConfirmPopup = true;">
+
+         <p>Skip Pickups</p>
+
+      </div>
+
+      <div *ngIf="sendExcelData.length > 0" class="send-my-parcel mx-2" (click)="genrateLablecall()">
+         <p>Transmit</p>
+
+      </div>
+      <!-- https://api.shipingtogo.com/api/Ver1/GetLabelByPickupId/ -->
+      <div *ngIf="sendExcelData.length > 0" class="send-my-parcel mx-2" (click)="generateBulkLable()">
+         <p>Generate Labels</p>
+         <div class="loader loader-white" *ngIf="genratelableLoader == true"></div>
+      </div>
+      <div class="send-my-parcel mx-2" (click)="downloadDocuments()" *ngIf="isSendParcel">
+         <p>Download Documents</p>
+         <div class="loader loader-white" *ngIf="downloadSpinner"></div>
+      </div>
+      <div class="send-my-parcel" (click)="downloadExcel()" *ngIf="isSendParcel">
+         <p>Download Excel</p>
+         <div class="loader loader-white" *ngIf="isDownloadExcel"></div>
+      </div>
+      <!-- <button
+      class="btn btn-outline-secondary"
+      mwlConfirmationPopover
+      [popoverTitle]="'popoverTitle'"
+      [popoverMessage]="'popoverMessage'"
+      placement="left"
+      (confirm)="confirmClicked = true"
+      (cancel)="cancelClicked = true"
+      [(isOpen)]="isOpen">
+      Show confirm popover!
+      </button> -->
+      <div class="send-my-parcel mx-2" *ngIf="isSendParcel" mwlConfirmationPopover [appendToBody]="true"
+         [placement]="confirmPopupPosition" [popoverClass]="'transmitpopup'" [popoverTitle]="popoverTitle"
+         [popoverMessage]="'Are you sure want to continue?'"
+         (confirm)="confirmShipMentClicked1 = true; cancelShipmentPickups();" (cancel)="cancelShipmentClicked1 = true;">
+         <p>Cancel</p>
+         <!-- <div class="loader loader-white" *ngIf="downloadSpinner"></div> -->
+      </div>
+   </div>
+   <div class="d-flex mt-2 align-items-center" *ngIf="sendExcelData.length>0">
+      <p class="text-success copy_link cursor_pointer">{{link}}</p><span class="text-primary cursor_pointer mx-2"
+         (click)="copyLink()">{{copyText}}</span>
+   </div>
+
+
+</div> 
+<app-invoice [pickupId]="invoicePickUpID" [callDirectFn]="showInvoiceTransmitApi" [courierId]="courierId" [excelGroupId]="excelGroupId"
+   [isFromPickup]="true" [isDefaultCommercialInvoice]="isDefaultCommercialInvoice" [isFooter]="isDefaultCommercialInvoice" [couriername]="couriername" (closeEmit)="invoiceClosed()" *ngIf="showInvoice"></app-invoice>
+<app-receipt [passToken]="receiptPasstoken" [class.remove-events-opacity]="showReceiptPopup"
+   [paymentId]="receiptPaymentId"></app-receipt>
+<app-common-popup [showPopUp]="showGridPopup" [maxWidth]="'900px'" (hidePopup)="showGridPopup=false;"
+   [hidden]="showPopUpDisplay">
+   <div slot="header">
+      <!-- <h4>{{ "common.pick_up.Collection" | translate }}</h4> -->
+   </div>
+   <div class=".body">
+      <app-grid [data]="downloadExcelGridData" *ngIf="showGridPopup" [options]="{}" [masterDetail]="false"></app-grid>
+   </div>
+</app-common-popup>
+<app-common-popup [showPopUp]="showPopUp" [maxWidth]="'500px'"
+   (hidePopup)="showPopUp=false;showPopUpDisplay=false;showFbError=false" [hidden]="showPopUpDisplay">
+   <div slot="header">
+      <h4>{{ "common.pick_up.Collection" | translate }}</h4>
+   </div>
+   <div class=".body">
+      <app-pickup-collection-time *ngIf="showPopUp" [pickupRow]="pickupRow"></app-pickup-collection-time>
+   </div>
+</app-common-popup>
+<app-common-popup [showPopUp]="showSkipPickupPopUp" [maxWidth]="'1000px'"
+   (hidePopup)="showSkipPickupPopUp=false;generateLabelPopupErrorMsg=''" [hidden]="!showSkipPickupPopUp">
+   <div slot="header">
+      <h5 class="mb-1">{{ "common.pick_up.skip_pick_up_text" | translate }}</h5>
+
+   </div>
+   <div class=".body">
+      <div class="spinner" *ngIf="globalApiCallLoading">
+         <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+         </div>
+      </div>
+      <table class="table" [class.disabled]="globalApiCallLoading" *ngIf="generateLabelPopupErrorMsg==''">
+         <tr>
+            <th>
+               <label class="d-flex align-items-center">
+                  <input class="form-check-input me-1" (change)="selectAllPickUp($event)" type="checkbox" value="">
+
+               </label>
+            </th>
+            <th>Label</th>
+            <th>Status</th>
+            <th>Pickupid</th>
+            <th>From</th>
+            <th>To</th>
+         </tr>
+         <tr *ngFor="let val of skipPickUpData">
+            <td><input type="checkbox"
+                  [disabled]="val.CommercialInvoiceTransmissionTypeId==2 || val.CommercialInvoiceTransmissionTypeId==5 || val.CommercialInvoiceTransmissionTypeId==3"
+                  [(ngModel)]="val.checked"></td>
+            <td><b *ngIf="val.trackingNumber && val.trackingNumber!=''">Generated</b></td>
+            <td>{{val.status}}</td>
+            <td>{{val.pickupId}}</td>
+            <td>{{getCountry(val.fromCountry)}}</td>
+            <td>{{getCountry(val.toCountry)}}</td>
+            <td></td>
+         </tr>
+      </table>
+      <div class="d-flex my-2 justify-content-center" *ngIf="generateLabelPopupErrorMsg==''">
+         <button class="btn btn-red" (click)="showSkipPickupPopUp=false">Cancel</button>
+         <button class="btn btn-primary mx-2" [disabled]="globalApiCallLoading"
+            (click)="contiueWithoutTransmit()">Transmit
+
+         </button>
+      </div>
+      <p class="text-danger">{{ generateLabelPopupErrorMsg }}</p>
+   </div>
+</app-common-popup>
+<app-common-popup [showPopUp]="showGeneratePopUp" [maxWidth]="'1000px'"
+   (hidePopup)="showGeneratePopUp=false;generateLabelPopupErrorMsg=''" [hidden]="!showGeneratePopUp">
+   <div slot="header">
+      <h5 class="mb-1">Commercial invoices have not been transmitted for the following orders.</h5>
+   </div>
+   <div class=".body">
+      <div class="spinner" *ngIf="globalApiCallLoading">
+         <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">Loading...</span>
+         </div>
+      </div>
+      <table class="table" [class.disabled]="globalApiCallLoading" *ngIf="generateLabelPopupErrorMsg==''">
+         <tr>
+            <th><input class="form-check-input me-1" (change)="selectAllPickUpForGenerateLabel($event)" type="checkbox"
+                  value=""></th>
+            <th>Commercial Invoice</th>
+            <th>Pickupid</th>
+            <th>From</th>
+            <th>To</th>
+         </tr>
+         <tr *ngFor="let val of skipPickUpData" [class.disabled]="val.loader">
+            <td><i aria-hidden="true" *ngIf="val.trackingNumber && val.trackingNumber!='' && val.trackingNumber!=null"
+                  class="fa fa-check f-26 text-success"></i>
+               <input type="checkbox"
+                  *ngIf="!(val.trackingNumber && val.trackingNumber!='' && val.trackingNumber!=null)"
+                  [(ngModel)]="val.checked">
+            </td>
+            <td>{{val.status}}</td>
+            <td>{{val.pickupId}}</td>
+            <td>{{getCountry(val.fromCountry)}}</td>
+            <td>{{getCountry(val.toCountry)}}</td>
+         </tr>
+      </table>
+      <p class="text-danger">{{ generateLabelPopupErrorMsg }}</p>
+      <div class="d-flex my-2 justify-content-center" *ngIf="generateLabelPopupErrorMsg==''">
+         <button class="btn btn-red" (click)="showGeneratePopUp=false">Cancel</button>
+         <button class="btn btn-primary mx-2" [disabled]="globalApiCallLoading" [disabled]="globalApiCallLoading"
+            (click)="generateBulkLableFromPopup()">Generate Labels
+
+         </button>
+      </div>
+   </div>
+</app-common-popup>

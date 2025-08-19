@@ -1,0 +1,15 @@
+
+<div *ngIf="!showlessmore" >
+  <p class=" ship-errors d-flex text-red f-14" *ngIf="less">
+    {{ message | slice:0:20 }}...<span class="link text-link" (click)="less=false">read more</span>
+  </p> 
+  <p class="ship-errors d-flex px-2 text-red f-14" *ngIf="!less">
+    {{ message }}<span   class="link text-link px-2" (click)="less=true">read less</span>
+  </p>
+</div> 
+
+<div *ngIf="showlessmore" class="d-flex justify-content-center" >
+  <p class=" ship-errors d-flex px-2 text-red f-16">
+    {{ message }} 
+  </p>
+</div>
