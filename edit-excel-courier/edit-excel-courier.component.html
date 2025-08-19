@@ -5,6 +5,7 @@
       <i class="fa fa-caret-down" *ngIf="!isServiceOpen" aria-hidden="true"></i>
       <i class="fa fa-caret-up" *ngIf="isServiceOpen" aria-hidden="true"></i>
     </span>
+    
   </div>
   <ng-container *ngIf="isServiceOpen">
   <ng-container *ngFor="let rate of item.rates?.data; index as j">
